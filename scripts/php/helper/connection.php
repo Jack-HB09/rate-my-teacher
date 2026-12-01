@@ -13,9 +13,15 @@ function getDatabaseConnection(): PDO
     $port = "3306";
     $name = "391848";
     $user = "391848";
-    //$password = "weave";
+    $configFile = __DIR__ . '/../../../../config.ini';
+    if (!is_file($configFile)) {
+        throw new RuntimeException('Database configuration file was not found.');
+    }
 
-    $config = parse_ini_file('../../../../config.ini');
+    $config = parse_ini_file($configFile);
+    if (!is_array($config) || !isset($config[$user]) || !is_string($config[$user])) {
+        throw new RuntimeException('Database configuration is invalid.');
+    }
     $password = $config[$user];
 
 
