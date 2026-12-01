@@ -1,47 +1,53 @@
-# Software Requirements Specification: Login Feature
+# Login Feature Specification
 
-**Status:** Implemented with outstanding validation and security work  
-**Date:** 2026-12-01
+**Status:** Implemented; production hardening remains
 
-## 1. Purpose and scope
+**Scope:** Sign-in, session identity, sign-out, and the account indicator
 
-This document defines the browser-based login feature for Rate My Teacher. It covers sign-in, session status, sign-out, the account indicator, and the database structure required by the PHP endpoints.
+## 1. Purpose
 
-Registration, password recovery, account roles, and authorization for other application features are outside this scope.
+This document describes the small authentication foundation retained for Rate My Teacher. It is the reference for the current implementation and its known limitations.
 
-## 2. Users and assumptions
+Self-service registration, password recovery, account administration, and role-based feature permissions are not implemented. Accounts must be provisioned outside the web interface. Supported account roles are `student`, `teacher`, `admin`, and `root_admin`; the login form cannot choose or change a role.
 
-- An unauthenticated visitor can submit an email address and password.
-- An authenticated visitor has a server-side PHP session.
-- The database is MySQL, accessed through the existing PDO connection.
-- Account records use `users(id, email, password_hash)`. Password values are PHP `password_hash()` outputs.
-- The database configuration file is expected at the repository root and must contain the configured database user's password.
-
-## 3. Requirements
-
-### Functional requirements
+## 2. Functional requirements
 
 | ID | Requirement | Acceptance condition |
 |---|---|---|
-| FR-01 | The account menu provides email and password inputs and submits credentials to the PHP login endpoint. | Valid form input is sent as JSON using `POST`. |
-| FR-02 | The server finds the account using a parameterized database query and verifies the password hash. | Correct credentials authenticate; incorrect credentials do not. |
-| FR-03 | The login endpoint returns JSON with a nested `message.success` boolean and `message.body` string. | Success returns `Login successful.`; invalid credentials return `Invalid email or password.` |
-| FR-04 | Successful authentication creates a session and rotates its identifier. | The session stores the user's ID and email; the password is not stored in it. |
-| FR-05 | The account status endpoint reports whether a session is authenticated. | The browser can restore the account state after a page load. |
-| FR-06 | The account icon reflects authentication state. | It uses the default fill when signed out and green fill when signed in. |
-| FR-07 | Sign-out removes server-side session data and expires the session cookie. | The account status endpoint reports signed out after logout. |
-| FR-08 | The database migration creates the account table required by login. | The table has a unique email, password hash, and primary key. |
+| FR-01 | A visitor can submit an email and password. | The browser sends JSON to the login endpoint over `POST`. |
+| FR-02 | The server authenticates against MySQL. | A prepared query locates the account and `password_verify()` checks its password hash. |
+| FR-03 | Authentication is session-based. | Successful login rotates the session ID and stores the account ID, email, authentication version, and CSRF token server-side. |
+| FR-04 | The browser can restore authentication state. | The session endpoint returns the current authentication state and, when signed in, the email and CSRF token. |
+| FR-05 | The account icon indicates authentication state. | It uses its default colour when signed out and green when signed in. |
+| FR-06 | A signed-in user can sign out. | Logout validates the CSRF token, clears session data, expires the cookie, and returns JSON. |
+| FR-07 | Suspended or disabled accounts cannot authenticate. | Login and session checks accept only active accounts. |
 
-### Non-functional requirements
+## 3. Data and account rules
 
-- Credentials and session identifiers must not be included in client-side storage.
-- Database access must use prepared statements.
-- Passwords must be verified with a password-hashing API, not compared as plaintext.
-- Session cookies must be `HttpOnly`, use `SameSite=Lax`, and be `Secure` when HTTPS is detected.
-- Authentication responses must be JSON and must not be cached.
-- Database failures must not disclose database details in the response.
+The `users` table stores:
 
-## 4. API overview
+- A unique email address and a PHP password hash.
+- One role: `student`, `teacher`, `admin`, or `root_admin` (restricted to account ID 1).
+- Account status, optional email-verification time, and an authentication version.
+- Creation and update timestamps.
+
+Passwords must be created with PHP's password-hashing API. Never store plaintext passwords. Roles and account status are trusted database values, not login inputs. Increasing `auth_version` invalidates existing sessions on their next status check.
+
+## 4. API contract
+
+All endpoints return JSON with this envelope:
+
+```json
+{
+  "message": {
+    "success": true,
+    "body": "Request completed."
+  },
+  "data": {}
+}
+```
+
+`data` is omitted when an endpoint has no additional response fields. Responses are not cached. Public errors do not include database details.
 
 ### `POST scripts/php/login.php`
 
@@ -54,18 +60,7 @@ Request body:
 }
 ```
 
-Successful response:
-
-```json
-{
-  "message": {
-    "success": true,
-    "body": "Login successful."
-  }
-}
-```
-
-Invalid-credentials response:
+Successful login returns HTTP `200`, `Login successful.`, and `data.csrf_token`. Invalid credentials return HTTP `401`:
 
 ```json
 {
@@ -76,69 +71,71 @@ Invalid-credentials response:
 }
 ```
 
+Malformed JSON or missing fields return HTTP `400`.
+
 ### `GET scripts/php/session.php`
 
-Returns an `authenticated` boolean and an email when a session is active. The email is used only to display the signed-in state in the account menu.
+Returns `data.authenticated`, `data.email`, and `data.csrf_token`. When signed out, email and token are `null`. The endpoint also checks the account's current status and authentication version.
 
 ### `POST scripts/php/logout.php`
 
-Clears the session and expires its cookie. The response uses the same nested `message` structure as the login endpoint.
+Send the session token in `X-CSRF-Token`. A missing or invalid token for an authenticated session returns HTTP `403`. Successful sign-out returns HTTP `200`.
 
-## 5. Implementation plan and status
+## 5. Security and implementation constraints
 
-| Phase | Planned work | Status |
-|---|---|---|
-| 1. Define the data contract | Establish the account table fields and add a forward migration and rollback. | Implemented using the `users` table described above. |
-| 2. Implement authentication | Validate input, query with PDO prepared statements, verify hashes, rotate session ID, and return the specified JSON. | Implemented. |
-| 3. Integrate the account UI | Add login controls, retrieve session status, update the SVG fill, and support sign-out. | Implemented in the index page and its login script. |
-| 4. Verify behavior | Add automated endpoint tests for success, incorrect credentials, malformed input, database errors, session persistence, and logout. Run them against a disposable MySQL database. | Not implemented. |
-| 5. Harden production behavior | Add login throttling, explicit CSRF/origin protection, security event monitoring, and deployment checks for HTTPS and secret configuration. | Not implemented. |
-| 6. Review password lifecycle | Rehash older password hashes after successful verification and define operational handling for compromised credentials. | Not implemented. |
+- Database access uses PDO, native prepared statements, and environment-provided connection settings.
+- Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` when the request uses HTTPS.
+- Login rotates the session ID. Passwords are never stored in session data.
+- The browser uses `textContent` for response text and does not inject server-provided HTML.
+- Authentication responses use the shared JSON response helper.
+- Keep styles in `/style`; the account-menu styles are in `style/auth.css`.
 
-## 6. Implementation map
+## 6. Setup
 
-- [Account page and form](../index.html)
+Requirements: PHP 8.2 or newer with PDO MySQL enabled, and MySQL 8.0.16 or newer.
+
+1. Create an empty MySQL database.
+2. Apply `scripts/php/migrations/001_create_users_table.sql` using MySQL Workbench or the MySQL command-line client. The paired `001_drop_users_table.sql` permanently deletes all accounts and is only for disposable databases.
+3. Configure `DB_HOST`, `DB_PORT` (optional; defaults to `3306`), `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the PHP server's process environment. Do not commit credentials.
+4. Serve the project through PHP with the configured environment. Open the account menu to sign in.
+5. Add accounts through a trusted process that stores a `password_hash()` result and assigns an approved role. There is no signup page or endpoint.
+
+## 7. Implementation map
+
+- [Account page](../index.html)
 - [Browser authentication behavior](../scripts/login.js)
 - [Login endpoint](../scripts/php/login.php)
 - [Session status endpoint](../scripts/php/session.php)
 - [Logout endpoint](../scripts/php/logout.php)
-- [Shared session configuration](../scripts/php/helper/auth_session.php)
-- [PDO connection](../scripts/php/helper/connection.php)
-- [Create-users migration](../scripts/php/migrations/001_create_users_table.sql)
-- [Rollback migration](../scripts/php/migrations/001_drop_users_table.sql)
-- [Account menu styles](../style/auth.css)
+- [Session lifecycle](../scripts/php/helper/auth_session.php)
+- [Database connection](../scripts/php/helper/connection.php)
+- [JSON response helper](../scripts/php/helper/response.php)
+- [Account schema](../scripts/php/migrations/001_create_users_table.sql)
+- [Account teardown SQL](../scripts/php/migrations/001_drop_users_table.sql)
+- [Account-menu styles](../style/auth.css)
 
-The migration files are plain SQL and are not connected to an automated migration runner. Apply the create-table file to the configured database before using login. The rollback permanently deletes account records.
+## 8. Implementation plan and review
 
-## 7. Review
+| Stage | Planned outcome | Result |
+|---|---|---|
+| Define account identity | Keep login identity separate from account role and status. | Implemented in the users schema. |
+| Build authentication | Verify hashes with PDO, rotate session IDs, and return a stable JSON contract. | Implemented. |
+| Integrate the browser | Restore sessions, show the signed-in state, and support sign-out. | Implemented; icon fill becomes green when authenticated. |
+| Validate behavior | Exercise endpoints, cookies, database failures, and status invalidation with automated tests. | Not completed; test tooling was removed to keep the project minimal. |
+| Harden for production | Add rate limiting, security monitoring, and deployment checks. | Not completed. |
 
-### Completed
+### Review findings
 
-- Login uses a prepared query and `password_verify()`.
-- Successful login rotates the session ID and stores only account identifiers in the session.
-- Session cookies use `HttpOnly` and `SameSite=Lax`, with `Secure` enabled when HTTPS is detected.
-- Logout clears session data and expires the session cookie.
-- Login responses distinguish successful authentication from invalid credentials using the specified JSON shape.
-- The account icon uses the default fill when signed out and green when authenticated.
-- The SQL migration matches the columns queried by the login endpoint.
+Implemented: prepared database queries, password verification, generic invalid-credential responses, session ID rotation, status/version checks, CSRF validation for logout, cookie expiry, and JSON responses.
 
-### Gaps and improvements
+Remaining work before production:
 
-- Automated tests were not added. The planned integration suite should verify the complete request/session lifecycle against a disposable database before release.
-- Login throttling and security-event monitoring are absent. Add a server-side rate limit that does not reveal whether an email address exists.
-- There is no explicit CSRF token or origin validation. Review the deployment threat model and add appropriate request validation, particularly for state-changing endpoints.
-- HTTPS is not enforced by the application; production hosting must provide HTTPS and secure cookie configuration.
-- Password hashes are verified but not upgraded with `password_needs_rehash()`.
-- A live database test was not possible during implementation because the expected configuration file and MySQL CLI were unavailable. The table shape is based on the stated schema assumption.
+- Add login throttling and security-event monitoring.
+- Add automated integration tests against a disposable MySQL database.
+- Define account creation, email verification, and password recovery before implementing registration.
+- Enforce HTTPS at deployment and review reverse-proxy configuration for secure cookies.
+- Consider upgrading old password hashes after successful login with `password_needs_rehash()`.
 
-### Verification performed
+## 9. Verification status
 
-- PHP language-server diagnostics reported no problems in the authentication PHP files.
-- `git diff --check` passed for the implementation and migration changes.
-- PHP, Node.js, and MySQL command-line runtimes were unavailable, so endpoint execution, browser behavior, and migration execution were not verified locally.
-
-## 8. Recommended next steps
-
-1. Confirm the production database configuration and apply the create-users migration.
-2. Add and run automated PHP endpoint tests against a temporary MySQL database.
-3. Complete the security-hardening items in Phase 5 before production deployment.
+The PHP language server reports no problems in the login, session, or logout endpoints. PHP runtime, MySQL connectivity, browser behavior, and live migration execution were not verified in this workspace. The implementation therefore still needs an end-to-end run in a configured PHP/MySQL environment.

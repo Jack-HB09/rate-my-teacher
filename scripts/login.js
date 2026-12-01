@@ -8,6 +8,7 @@ const accountStatus = document.getElementById("account-status");
 const authMessage = document.getElementById("auth-message");
 const logoutButton = document.getElementById("account-logout");
 let authStateUpdated = false;
+let csrfToken = null;
 
 if (
     !(accountButton instanceof HTMLButtonElement)
@@ -101,7 +102,12 @@ loginForm.addEventListener("submit", async event => {
         if (!response.ok || !message.success) {
             return;
         }
+        const data = result.data;
+        if (!data || typeof data.csrf_token !== "string") {
+            throw new TypeError("The login response did not include a CSRF token.");
+        }
 
+        csrfToken = data.csrf_token;
         authStateUpdated = true;
         setAccountState(true, loginEmail.value.trim());
         loginPassword.value = "";
@@ -118,9 +124,15 @@ logoutButton.addEventListener("click", async () => {
     authMessage.textContent = "";
 
     try {
+        if (typeof csrfToken !== "string") {
+            throw new Error("Unable to validate the sign-out request. Reload the page and try again.");
+        }
         const response = await fetch("scripts/php/logout.php", {
             method: "POST",
-            headers: { "Accept": "application/json" },
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": csrfToken
+            },
             cache: "no-store"
         });
         const result = await readJsonResponse(response);
@@ -138,6 +150,7 @@ logoutButton.addEventListener("click", async () => {
             );
         }
 
+        csrfToken = null;
         authStateUpdated = true;
         setAccountState(false);
         authMessage.textContent = message.body;
@@ -161,11 +174,19 @@ fetch("scripts/php/session.php", {
         return readJsonResponse(response);
     })
     .then(result => {
-        if (typeof result.authenticated !== "boolean") {
+        const message = result.message;
+        const data = result.data;
+        if (
+            !message
+            || message.success !== true
+            || !data
+            || typeof data.authenticated !== "boolean"
+        ) {
             throw new TypeError("The account status response was invalid.");
         }
         if (!authStateUpdated) {
-            setAccountState(result.authenticated, typeof result.email === "string" ? result.email : "");
+            csrfToken = typeof data.csrf_token === "string" ? data.csrf_token : null;
+            setAccountState(data.authenticated, typeof data.email === "string" ? data.email : "");
         }
     })
     .catch(error => {

@@ -1,45 +1,33 @@
 <?php
 declare(strict_types=1);
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-
-function respondLogout(int $status, bool $success, string $body): never
-{
-    http_response_code($status);
-    echo json_encode(
-        ['message' => ['success' => $success, 'body' => $body]],
-        JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
-    );
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Allow: POST');
-    respondLogout(405, false, 'Only POST requests are supported.');
-}
-
+require_once __DIR__ . '/helper/response.php';
 require_once __DIR__ . '/helper/auth_session.php';
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    sendJsonResponse(405, false, 'Only POST requests are supported.');
+}
+
 if (!startAuthSession()) {
-    respondLogout(500, false, 'Unable to end the account session.');
+    sendJsonResponse(500, false, 'Unable to end the account session.');
 }
 
-$_SESSION = [];
-$cookieParameters = session_get_cookie_params();
-if (ini_get('session.use_cookies')) {
-    setcookie(session_name(), '', [
-        'expires' => time() - 42000,
-        'path' => $cookieParameters['path'],
-        'domain' => $cookieParameters['domain'],
-        'secure' => $cookieParameters['secure'],
-        'httponly' => $cookieParameters['httponly'],
-        'samesite' => $cookieParameters['samesite'],
-    ]);
+if (isset($_SESSION['user_id'])) {
+    $expectedToken = $_SESSION['csrf_token'] ?? null;
+    $providedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+    if (
+        !is_string($expectedToken)
+        || preg_match('/^[a-f0-9]{64}$/D', $expectedToken) !== 1
+        || !is_string($providedToken)
+        || !hash_equals($expectedToken, $providedToken)
+    ) {
+        sendJsonResponse(403, false, 'A valid CSRF token is required.');
+    }
 }
 
-if (!session_destroy()) {
-    respondLogout(500, false, 'Unable to end the account session.');
+if (!destroyAuthSession()) {
+    sendJsonResponse(500, false, 'Unable to end the account session.');
 }
 
-respondLogout(200, true, 'Signed out.');
+sendJsonResponse(200, true, 'Signed out.');

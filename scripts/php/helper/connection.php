@@ -1,42 +1,30 @@
 <?php
 declare(strict_types=1);
 
-function getDatabaseConnection(): PDO
-{
-    static $connection = null;
+$host = getenv('DB_HOST');
+$port = getenv('DB_PORT') ?: '3306';
+$database = getenv('DB_NAME');
+$username = getenv('DB_USER');
+$password = getenv('DB_PASSWORD');
 
-    if ($connection instanceof PDO) {
-        return $connection;
-    }
-
-    $host = "127.0.0.1";
-    $port = "3306";
-    $name = "391848";
-    $user = "391848";
-    $configFile = __DIR__ . '/../../../../config.ini';
-    if (!is_file($configFile)) {
-        throw new RuntimeException('Database configuration file was not found.');
-    }
-
-    $config = parse_ini_file($configFile);
-    if (!is_array($config) || !isset($config[$user]) || !is_string($config[$user])) {
-        throw new RuntimeException('Database configuration is invalid.');
-    }
-    $password = $config[$user];
-
-
-    $dsn = sprintf(
-        'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-        $host,
-        $port,
-        $name
-    );
-
-    $connection = new PDO($dsn, $user, $password, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-
-    return $connection;
+if (
+    !is_string($host)
+    || preg_match('/^[A-Za-z0-9.-]+$/D', $host) !== 1
+    || !is_string($port)
+    || preg_match('/^[0-9]{1,5}$/D', $port) !== 1
+    || !is_string($database)
+    || preg_match('/^[A-Za-z0-9_]+$/D', $database) !== 1
+    || !is_string($username)
+    || $username === ''
+) {
+    throw new RuntimeException('Set valid DB_HOST, DB_PORT, DB_NAME, and DB_USER environment variables.');
 }
+
+$password = is_string($password) ? $password : '';
+$dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
+
+return new PDO($dsn, $username, $password, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+]);
