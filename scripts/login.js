@@ -1,6 +1,5 @@
 const accountButton = document.getElementById("account-button");
 const accountMenu = document.getElementById("account-menu");
-const accountIcon = document.querySelector(".account-icon");
 const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
@@ -13,7 +12,6 @@ let csrfToken = null;
 if (
     !(accountButton instanceof HTMLButtonElement)
     || !(accountMenu instanceof HTMLElement)
-    || !(accountIcon instanceof SVGElement)
     || !(loginForm instanceof HTMLFormElement)
     || !(loginEmail instanceof HTMLInputElement)
     || !(loginPassword instanceof HTMLInputElement)
@@ -26,7 +24,6 @@ if (
 
 function setAccountState(authenticated, email = "") {
     accountButton.dataset.authenticated = String(authenticated);
-    accountIcon.setAttribute("fill", authenticated ? "#008000" : "#990000");
     loginForm.hidden = authenticated;
     accountStatus.hidden = !authenticated;
     accountStatus.textContent = authenticated

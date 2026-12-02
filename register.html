@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div id="account-menu" class="account-menu" hidden>
+                        <form id="login-form" class="login-form">
+                            <label for="login-email">Email</label>
+                            <input id="login-email" name="email" type="email" autocomplete="username" required>
+                            <label for="login-password">Password</label>
+                            <input id="login-password" name="password" type="password" autocomplete="current-password"
+                                required>
+                            <button class="login-submit" type="submit">Sign in</button>
+                        </form>
+                        <p id="account-status" class="account-status" aria-live="polite" hidden></p>
+                        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+                        <button id="account-logout" class="account-logout" type="button" hidden>Sign out</button>
+                    </div>
+</body>
+</html>
