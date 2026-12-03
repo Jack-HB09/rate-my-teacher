@@ -4,72 +4,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rate My Teacher</title>
+    <title>RateMyTeacher</title>
     <link rel="stylesheet" href="style/main.css">
-    <script src="scripts/login.js" defer></script>
+    <script src="scripts/reviews.js" defer></script>
+    <script src="scripts/home.js" defer></script>
 </head>
 
-<body>
-    <div id="message"></div>
-    <div class="header-nav-container">
-        <header>
-            <h1>Rate My Teacher</h1>
-
-        </header>
-        <nav class="auth-page" aria-label="Utility navigation">
-            <div class="utility-container">
-                <form class="search-form" role="search">
-                    <img src="sources/search.svg" alt="" aria-hidden="true">
-                    <label class="sr-only" for="teacher-search">Search</label>
-                    <input id="teacher-search" type="search" placeholder="search for subject, teacher...">
-                </form>
-                <div class="account-container">
-                    <button id="sign-in-link" type="button" aria-label="Account" aria-controls="account-menu"
-                        aria-expanded="false" data-authenticated="unknown">
-                        <a href="login.html">sign in</a>
-                    </button>
-                    <button id="sign-up-link" type="button" aria-label="Account" aria-controls="account-menu"
-                        aria-expanded="false" data-authenticated="unknown">
-                        <a href="register.html">sign up</a>
-                    </button>
+<body id="top">
+    <header>
+        <a class="site-name" href="#top">RateMyTeacher</a>
+        <div class="utility-container">
+            <form class="search-form" role="search">
+                <img src="sources/search.svg" alt="" aria-hidden="true">
+                <label class="sr-only" for="teacher-search">Search reviews</label>
+                <input id="teacher-search" type="search" placeholder="Search reviews or subjects">
+                <button type="submit">Search</button>
+            </form>
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
                 </div>
             </div>
-        </nav>
-        <nav class="page-nav" aria-label="Main navigation">
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-        </nav>
-    </div>
+        </div>
+    </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#featured">Find a teacher</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+    </nav>
+
     <main>
-        <section class="hero" aria-label="Featured content">
+        <section class="hero" id="featured" aria-labelledby="hero-heading">
             <div class="hero-card">
                 <div class="hero-copy">
-                    <h2>lorem ipsum</h2>
-                    <p>adipiscing elit nam<br>accusamus et ut voluptatum<br>excepturi cillum elit fuga<br>official</p>
+                    <p class="eyebrow">Student reviews</p>
+                    <h1 id="hero-heading">Find the right teacher for you.</h1>
+                    <p>See what students value in their lessons and share what helps you learn.</p>
+                    <a class="primary-link" href="#reviews">Browse reviews <span aria-hidden="true">→</span></a>
                 </div>
                 <img src="sources/teacher.jpg" alt="Teacher helping a student">
             </div>
         </section>
-        <section class="reviews" aria-labelledby="reviews-heading">
-            <h2 id="reviews-heading">Reviews</h2>
-            <div class="review-grid">
-                <article class="review-card"><h3>Teacher Review</h3><p>lorem ipsum</p></article>
-                <article class="review-card"><h3>Teacher Review</h3><p>lorem ipsum</p></article>
-                <article class="review-card"><h3>Teacher Review</h3><p>lorem ipsum</p></article>
-                <article class="review-card"><h3>Teacher Review</h3><p>lorem ipsum</p></article>
+
+        <section class="reviews" id="reviews" aria-labelledby="reviews-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Explore feedback</p>
+                    <h2 id="reviews-heading">Recent reviews</h2>
+                </div>
+                <p class="section-intro">Sample reviews to show the kind of feedback students can share.</p>
             </div>
+            <p class="sr-only" id="search-status" aria-live="polite"></p>
+            <div class="review-grid">
+                <article class="review-card" data-search="biology clear explanations questions">
+                    <span class="subject-label">Biology</span>
+                    <h3>Clear explanations</h3>
+                    <p>Breaking topics into smaller steps can make a lesson easier to follow.</p>
+                </article>
+                <article class="review-card" data-search="english feedback writing confidence">
+                    <span class="subject-label">English</span>
+                    <h3>Helpful feedback</h3>
+                    <p>Specific feedback can help you feel more confident about your writing.</p>
+                </article>
+                <article class="review-card" data-search="mathematics maths examples practice">
+                    <span class="subject-label">Mathematics</span>
+                    <h3>Learning by example</h3>
+                    <p>Working through examples together can make tricky ideas easier to understand.</p>
+                </article>
+                <article class="review-card" data-search="health care health social care practical">
+                    <span class="subject-label">Health &amp; social care</span>
+                    <h3>Lessons connected to real life</h3>
+                    <p>Practical activities can help bring a subject to life.</p>
+                </article>
+            </div>
+            <p class="no-results" id="no-results" hidden>No reviews found. Try another subject or search term.</p>
+        </section>
+
+        <section class="about" id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">About RateMyTeacher</h2>
+            <p>Share respectful, useful feedback about learning. Keep comments focused on lessons and teaching, and help other students make informed choices.</p>
+            <a href="#top">Back to top ↑</a>
         </section>
     </main>
+
     <footer>
+        <span>RateMyTeacher</span>
         <nav aria-label="Footer navigation">
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
-            <a href="index.html">link 1</a>
+            <a href="#top">Home</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#about">About</a>
+            <a href="login.html">Sign in</a>
         </nav>
     </footer>
 </body>

@@ -22,20 +22,7 @@ if (
     throw new Error("The account controls were not found.");
 }
 
-function setAccountState(authenticated, email = "") {
-    accountButton.dataset.authenticated = String(authenticated);
-    loginForm.hidden = authenticated;
-    accountStatus.hidden = !authenticated;
-    accountStatus.textContent = authenticated
-        ? `Signed in as ${email}`
-        : "";
-    logoutButton.hidden = !authenticated;
-}
 
-function setAccountMenuOpen(open) {
-    accountButton.setAttribute("aria-expanded", String(open));
-    accountMenu.hidden = !open;
-}
 
 async function readJsonResponse(response) {
     const result = await response.json();
@@ -106,7 +93,6 @@ loginForm.addEventListener("submit", async event => {
 
         csrfToken = data.csrf_token;
         authStateUpdated = true;
-        setAccountState(true, loginEmail.value.trim());
         loginPassword.value = "";
     } catch (error) {
         console.error("Unable to sign in.", error);
