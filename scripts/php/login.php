@@ -14,24 +14,34 @@ if (!is_object($request)) {
     sendJsonResponse(400, false, 'The request body must be a JSON object.');
 }
 
-$email = $request->email ?? null;
+$user = $request->user ?? null;
+$isuserermail =true;
 $password = $request->password ?? null;
-if (!is_string($email) || trim($email) === '' || !is_string($password) || $password === '') {
-    sendJsonResponse(400, false, 'Email and password are required.');
+if (!is_string($user) || trim($user) === '' || !is_string($password) || $password === '') {
+    sendJsonResponse(400, false, 'Username or email and password are required.');
 }
 
-$email = trim($email);
+$user = trim($user);
 if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-    sendJsonResponse(401, false, 'Invalid email or password.');
+    $isuserermail = false;
 }
 
 try {
     $connection = require __DIR__ . '/helper/connection.php';
-    $statement = $connection->prepare(
+    if($isuserermail){
+        $statement = $connection->prepare(
         'SELECT id, email, password_hash, account_status, auth_version '
         . 'FROM users WHERE email = :email LIMIT 1'
     );
     $statement->execute(['email' => $email]);
+    }else{
+        $statement = $connection->prepare(
+        'SELECT id, email, password_hash, account_status, auth_version '
+        . 'FROM users WHERE username = :username LIMIT 1'
+    );
+    $statement->execute(['username' => $user]);
+    }
+    
     $user = $statement->fetch();
 } catch (PDOException | RuntimeException $error) {
     error_log('Login database error: ' . $error->getMessage());

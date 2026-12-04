@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style/main.css" rel="stylesheet">
     <title>Document</title>
 </head>
 
 <body>
-    <div id="account-menu" class="account-menu" hidden>
+    <div id="account-menu" class="account-menu">
         <form id="login-form" class="login-form">
-            <label for="login-email">Email</label>
-            <input id="login-email" name="email" type="email" autocomplete="username" required>
+            <label for="login-email">Username or Email</label>
+            <input id="login-email" name="user" type="text" autocomplete="username" required>
             <label for="login-password">Password</label>
             <input id="login-password" name="password" type="password" autocomplete="current-password" required>
             <button class="login-submit" type="submit">Sign in</button>

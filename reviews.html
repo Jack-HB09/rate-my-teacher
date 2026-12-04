@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RateMyTeacher</title>
+    <link rel="stylesheet" href="style/main.css">
+    <script src="scripts/home.js" defer></script> 
+    <script src="scripts/messages.js"></script>
+    <link rel="stylesheet" href="style/messages.css">
+</head>
+
+<body id="top">
+    <div id="message"></div>
+        <header>
+        <a class="site-name" href="#top">RateMyTeacher</a>
+        <div class="utility-container">
+            <form class="search-form" role="search">
+                <img src="sources/search.svg" alt="" aria-hidden="true">
+                <label class="sr-only" for="teacher-search">Search reviews</label>
+                <input id="teacher-search" type="search" placeholder="Search reviews or subjects">
+                <button type="submit">Search</button>
+            </form>
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#featured">Find a teacher</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+    </nav>
+    <main>
+
+    </main>
+    <footer>
+        <span>RateMyTeacher</span>
+        <nav aria-label="Footer navigation">
+            <a href="#top">Home</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#about">About</a>
+            <a href="login.html">Sign in</a>
+        </nav>
+    </footer>
+
+</body>

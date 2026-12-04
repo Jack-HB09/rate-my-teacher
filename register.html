@@ -1,23 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style/main.css" rel="stylesheet">
+    <script src="scripts/login.js" defer></script>
     <title>Document</title>
 </head>
+
 <body>
-    <div id="account-menu" class="account-menu" hidden>
-                        <form id="login-form" class="login-form">
-                            <label for="login-email">Email</label>
-                            <input id="login-email" name="email" type="email" autocomplete="username" required>
-                            <label for="login-password">Password</label>
-                            <input id="login-password" name="password" type="password" autocomplete="current-password"
-                                required>
-                            <button class="login-submit" type="submit">Sign in</button>
-                        </form>
-                        <p id="account-status" class="account-status" aria-live="polite" hidden></p>
-                        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-                        <button id="account-logout" class="account-logout" type="button" hidden>Sign out</button>
-                    </div>
+    <div id="message"></div>
+    <div id="account-menu" class="account-menu">
+        <form id="register-form" class="login-form">
+            <label for="register-username">Username</label>
+            <input id="register-username" name="username" type="text" autocomplete="username" required>
+            <label for="register-email">Email</label>
+            <input id="register-email" name="email" type="email" autocomplete="username" required>
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password" autocomplete="current-password" required>
+            <button id="register-submit" class="register-submit" type="submit">Register</button>
+        </form>
+        <p id="account-status" class="account-status" aria-live="polite" hidden></p>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+    </div>
 </body>
+
 </html>

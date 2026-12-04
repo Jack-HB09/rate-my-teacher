@@ -22,6 +22,15 @@ if (
     throw new Error("The account controls were not found.");
 }
 
+function showLoginNotification(type, title, content, duration = 4000) {
+    new MessageNotification({
+        type,
+        title,
+        content,
+        duration
+    }, messageContainer).show();
+}
+
 
 
 async function readJsonResponse(response) {
@@ -31,23 +40,6 @@ async function readJsonResponse(response) {
     }
     return result;
 }
-
-accountButton.addEventListener("click", () => {
-    setAccountMenuOpen(accountButton.getAttribute("aria-expanded") !== "true");
-});
-
-document.addEventListener("click", event => {
-    if (event.target instanceof Node && !accountButton.parentElement.contains(event.target)) {
-        setAccountMenuOpen(false);
-    }
-});
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && accountButton.getAttribute("aria-expanded") === "true") {
-        setAccountMenuOpen(false);
-        accountButton.focus();
-    }
-});
 
 loginForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -67,7 +59,7 @@ loginForm.addEventListener("submit", async event => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                email: loginEmail.value.trim(),
+                user: loginEmail.value.trim(),
                 password: loginPassword.value
             }),
             cache: "no-store"
@@ -94,6 +86,8 @@ loginForm.addEventListener("submit", async event => {
         csrfToken = data.csrf_token;
         authStateUpdated = true;
         loginPassword.value = "";
+        setAccountState(true, loginEmail.value.trim());
+        showLoginNotification("success", "Signed in", "You have been signed in successfully.", 3000);
     } catch (error) {
         console.error("Unable to sign in.", error);
         authMessage.textContent = "Unable to sign in. Please try again.";
@@ -136,6 +130,7 @@ logoutButton.addEventListener("click", async () => {
         csrfToken = null;
         authStateUpdated = true;
         setAccountState(false);
+        showLoginNotification("success", "Signed out", "You have been signed out successfully.", 3000);
         authMessage.textContent = message.body;
         loginEmail.value = "";
     } catch (error) {
