@@ -4,15 +4,10 @@ const email = document.getElementById("register-email");
 const password = document.getElementById("register-password");
 const submitButton = document.getElementById("register-submit");
 
-registerform.addEventListener("submit", async event => {
+submitButton.addEventListener("click", async event => {
     event.preventDefault();
-    const submitButton = registerform.querySelector('button[type="submit"]');
-    if (!(submitButton instanceof HTMLButtonElement)) {
-        throw new Error("The register button was not found.");
-    }
 
     submitButton.disabled = true;
-    authMessage.textContent = "";
 try {
         const response = await fetch("scripts/php/register.php", {
             method: "POST",
@@ -55,5 +50,9 @@ try {
         showLoginNotification("error", "Registration Failed", "An error occurred during registration. Please try again.", 3000);
         console.error("Unable to register.", error);
         authMessage.textContent = "Unable to register. Please try again.";
+    }
+    finally {
+        submitButton.disabled = false;
+        //window.location.href = "login.html"; // Redirect to login page after registration
     }
 });

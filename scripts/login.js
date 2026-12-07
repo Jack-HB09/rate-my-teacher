@@ -1,11 +1,8 @@
-const accountButton = document.getElementById("account-button");
-const accountMenu = document.getElementById("account-menu");
+
 const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
-const accountStatus = document.getElementById("account-status");
-const authMessage = document.getElementById("auth-message");
-const logoutButton = document.getElementById("account-logout");
+const submitButton = document.getElementById("login-submit");
 let authStateUpdated = false;
 let csrfToken = null;
 
@@ -41,7 +38,7 @@ async function readJsonResponse(response) {
     return result;
 }
 
-loginForm.addEventListener("submit", async event => {
+submitButton.addEventListener("click", async event => {
     event.preventDefault();
     const submitButton = loginForm.querySelector('button[type="submit"]');
     if (!(submitButton instanceof HTMLButtonElement)) {
@@ -93,56 +90,18 @@ loginForm.addEventListener("submit", async event => {
         authMessage.textContent = "Unable to sign in. Please try again.";
     } finally {
         submitButton.disabled = false;
+        window.location.href = "index.html"; // Redirect to home page after login
     }
 });
 
-logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
-    authMessage.textContent = "";
-
-    try {
-        if (typeof csrfToken !== "string") {
-            throw new Error("Unable to validate the sign-out request. Reload the page and try again.");
-        }
-        const response = await fetch("scripts/php/logout.php", {
-            method: "POST",
-            headers: {
-                "Accept": "application/json",
-                "X-CSRF-Token": csrfToken
-            },
-            cache: "no-store"
-        });
-        const result = await readJsonResponse(response);
-        const message = result.message;
-        if (
-            !response.ok
-            || !message
-            || message.success !== true
-            || typeof message.body !== "string"
-        ) {
-            throw new Error(
-                message && typeof message.body === "string"
-                    ? message.body
-                    : `Sign-out request failed: ${response.status}`
-            );
-        }
-
-        csrfToken = null;
-        authStateUpdated = true;
-        setAccountState(false);
-        showLoginNotification("success", "Signed out", "You have been signed out successfully.", 3000);
-        authMessage.textContent = message.body;
-        loginEmail.value = "";
-    } catch (error) {
-        console.error("Unable to sign out.", error);
-        authMessage.textContent = "Unable to sign out. Please try again.";
-    } finally {
-        logoutButton.disabled = false;
-    }
-});
 
 fetch("scripts/php/session.php", {
-    headers: { "Accept": "application/json" },
+    method: "POST",
+    headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({}),
     cache: "no-store"
 })
     .then(async response => {

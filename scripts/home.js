@@ -15,7 +15,12 @@ if (
 async function checkLoginStatus() {
     try {
         const response = await fetch("scripts/php/session.php", {
-            headers: { "Accept": "application/json" },
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({}),
             cache: "no-store",
             credentials: "same-origin"
         });

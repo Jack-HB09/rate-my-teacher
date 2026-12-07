@@ -15,33 +15,35 @@ if (!is_object($request)) {
 }
 
 $user = $request->user ?? null;
-$isuserermail =true;
 $password = $request->password ?? null;
 if (!is_string($user) || trim($user) === '' || !is_string($password) || $password === '') {
     sendJsonResponse(400, false, 'Username or email and password are required.');
 }
 
 $user = trim($user);
-if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-    $isuserermail = false;
+$identifierPattern = '/^(?:[A-Za-z0-9._\x2D]{3,32}|[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+)$/D';
+if (preg_match($identifierPattern, $user) !== 1) {
+    sendJsonResponse(400, false, 'Enter a valid username or email address.');
 }
+
+$isUserEmail = str_contains($user, '@');
 
 try {
     $connection = require __DIR__ . '/helper/connection.php';
-    if($isuserermail){
+    if ($isUserEmail) {
         $statement = $connection->prepare(
-        'SELECT id, email, password_hash, account_status, auth_version '
-        . 'FROM users WHERE email = :email LIMIT 1'
-    );
-    $statement->execute(['email' => $email]);
-    }else{
+            'SELECT id, email, password_hash, account_status, auth_version '
+            . 'FROM users WHERE email = :user LIMIT 1'
+        );
+        $statement->execute(['user' => $user]);
+    } else {
         $statement = $connection->prepare(
-        'SELECT id, email, password_hash, account_status, auth_version '
-        . 'FROM users WHERE username = :username LIMIT 1'
-    );
-    $statement->execute(['username' => $user]);
+            'SELECT id, email, password_hash, account_status, auth_version '
+            . 'FROM users WHERE username = :user LIMIT 1'
+        );
+        $statement->execute(['user' => $user]);
     }
-    
+
     $user = $statement->fetch();
 } catch (PDOException | RuntimeException $error) {
     error_log('Login database error: ' . $error->getMessage());

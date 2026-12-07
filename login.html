@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="style/main.css" rel="stylesheet">
+    <script src="scripts/validation.js" defer></script>
     <title>Document</title>
 </head>
 
@@ -12,14 +13,13 @@
     <div id="account-menu" class="account-menu">
         <form id="login-form" class="login-form">
             <label for="login-email">Username or Email</label>
-            <input id="login-email" name="user" type="text" autocomplete="username" required>
+            <input id="login-email" name="user" type="text" autocomplete="username" required
+                pattern="(?:[A-Za-z0-9._\x2D]{3,32}|[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+)"
+                title="Use 3-32 letters, numbers, dots, underscores or hyphens, or enter a valid email address.">
             <label for="login-password">Password</label>
             <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-            <button class="login-submit" type="submit">Sign in</button>
+            <button id="login-submit" class="login-submit" type="button">Sign in</button>
         </form>
-        <p id="account-status" class="account-status" aria-live="polite" hidden></p>
-        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-        <button id="account-logout" class="account-logout" type="button" hidden>Sign out</button>
     </div>
 </body>
 

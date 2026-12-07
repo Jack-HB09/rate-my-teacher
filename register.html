@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="style/main.css" rel="stylesheet">
-    <script src="scripts/login.js" defer></script>
+    <script src="scripts/validation.js" defer></script>
+    <script src="scripts/register.js" defer></script>
     <title>Document</title>
 </head>
 
@@ -14,11 +15,17 @@
     <div id="account-menu" class="account-menu">
         <form id="register-form" class="login-form">
             <label for="register-username">Username</label>
-            <input id="register-username" name="username" type="text" autocomplete="username" required>
+            <input id="register-username" name="username" type="text" autocomplete="username" required
+                pattern="[A-Za-z0-9._\x2D]{3,32}"
+                title="Use 3-32 letters, numbers, dots, underscores or hyphens.">
             <label for="register-email">Email</label>
-            <input id="register-email" name="email" type="email" autocomplete="username" required>
+            <input id="register-email" name="email" type="email" autocomplete="email" required
+                pattern="[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+"
+                title="Enter a valid email address.">
             <label for="register-password">Password</label>
-            <input id="register-password" name="password" type="password" autocomplete="current-password" required>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" required
+                pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\x21\x40\x23\x24\x25\x5E\x26\x2A\x28\x29\x2C\x2E\x3F\x22\x3A\x7B\x7D\x7C\x3C\x3E])[\s\S]{8,}"
+                title="Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.">
             <button id="register-submit" class="register-submit" type="submit">Register</button>
         </form>
         <p id="account-status" class="account-status" aria-live="polite" hidden></p>
