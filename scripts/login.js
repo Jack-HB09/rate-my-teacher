@@ -3,20 +3,18 @@ const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
 const submitButton = document.getElementById("login-submit");
+const messageContainer = document.getElementById("messages");
 let authStateUpdated = false;
 let csrfToken = null;
 
 if (
-    !(accountButton instanceof HTMLButtonElement)
-    || !(accountMenu instanceof HTMLElement)
-    || !(loginForm instanceof HTMLFormElement)
+    !(loginForm instanceof HTMLFormElement)
     || !(loginEmail instanceof HTMLInputElement)
     || !(loginPassword instanceof HTMLInputElement)
-    || !(accountStatus instanceof HTMLElement)
-    || !(authMessage instanceof HTMLElement)
-    || !(logoutButton instanceof HTMLButtonElement)
+    || !(submitButton instanceof HTMLButtonElement)
+    || !(messageContainer instanceof HTMLElement)
 ) {
-    throw new Error("The account controls were not found.");
+    throw new Error("The login controls were not found.");
 }
 
 function showLoginNotification(type, title, content, duration = 4000) {
@@ -28,8 +26,6 @@ function showLoginNotification(type, title, content, duration = 4000) {
     }, messageContainer).show();
 }
 
-
-
 async function readJsonResponse(response) {
     const result = await response.json();
     if (!result || typeof result !== "object" || Array.isArray(result)) {
@@ -40,13 +36,11 @@ async function readJsonResponse(response) {
 
 submitButton.addEventListener("click", async event => {
     event.preventDefault();
-    const submitButton = loginForm.querySelector('button[type="submit"]');
     if (!(submitButton instanceof HTMLButtonElement)) {
         throw new Error("The sign-in button was not found.");
     }
 
     submitButton.disabled = true;
-    authMessage.textContent = "";
 
     try {
         const response = await fetch("scripts/php/login.php", {
@@ -71,7 +65,6 @@ submitButton.addEventListener("click", async event => {
             throw new TypeError("The login response was invalid.");
         }
 
-        authMessage.textContent = message.body;
         if (!response.ok || !message.success) {
             return;
         }
@@ -83,25 +76,26 @@ submitButton.addEventListener("click", async event => {
         csrfToken = data.csrf_token;
         authStateUpdated = true;
         loginPassword.value = "";
-        setAccountState(true, loginEmail.value.trim());
-        showLoginNotification("success", "Signed in", "You have been signed in successfully.", 3000);
+        showLoginNotification("success", "Signed in", "You have been signed in successfully.", 500);
+        setTimeout(() => {
+            window.location.href = "index.html"; // Redirect to home page after login
+        }, 500);
+        
     } catch (error) {
         console.error("Unable to sign in.", error);
-        authMessage.textContent = "Unable to sign in. Please try again.";
     } finally {
         submitButton.disabled = false;
-        window.location.href = "index.html"; // Redirect to home page after login
+        
     }
 });
 
 
 fetch("scripts/php/session.php", {
-    method: "POST",
+    method: "GET",
     headers: {
         "Accept": "application/json",
         "Content-Type": "application/json"
     },
-    body: JSON.stringify({}),
     cache: "no-store"
 })
     .then(async response => {
@@ -123,12 +117,8 @@ fetch("scripts/php/session.php", {
         }
         if (!authStateUpdated) {
             csrfToken = typeof data.csrf_token === "string" ? data.csrf_token : null;
-            setAccountState(data.authenticated, typeof data.email === "string" ? data.email : "");
         }
     })
     .catch(error => {
         console.error("Unable to load account status.", error);
-        if (!authStateUpdated) {
-            setAccountState(false);
-        }
     });

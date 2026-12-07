@@ -3,11 +3,23 @@ const username = document.getElementById("register-username");
 const email = document.getElementById("register-email");
 const password = document.getElementById("register-password");
 const submitButton = document.getElementById("register-submit");
+const messageContainer = document.getElementById("messages");
+
+
+function showLoginNotification(type, title, content, duration = 4000) {
+    new MessageNotification({
+        type,
+        title,
+        content,
+        duration
+    }, messageContainer).show();
+}
 
 submitButton.addEventListener("click", async event => {
     event.preventDefault();
 
     submitButton.disabled = true;
+    
 try {
         const response = await fetch("scripts/php/register.php", {
             method: "POST",
@@ -44,7 +56,6 @@ try {
         csrfToken = data.csrf_token;
         authStateUpdated = true;
         password.value = "";
-        setAccountState(true, email.value.trim());
         showLoginNotification("success", "Registered", "You have been registered successfully.", 3000);
     }catch (error){
         showLoginNotification("error", "Registration Failed", "An error occurred during registration. Please try again.", 3000);

@@ -15,12 +15,11 @@ if (
 async function checkLoginStatus() {
     try {
         const response = await fetch("scripts/php/session.php", {
-            method: "POST",
+            method: "GET",
             headers: {
                 "Accept": "application/json",
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({}),
             cache: "no-store",
             credentials: "same-origin"
         });
@@ -48,7 +47,7 @@ async function checkLoginStatus() {
 
         accountLinks.hidden = data.authenticated;
         accountInfo.hidden = !data.authenticated;
-        usernameElement.textContent = data.authenticated ? data.email : "";
+        usernameElement.textContent = data.authenticated ? data.username : "";
         accountStatus.hidden = true;
     } catch (error) {
         console.error("Unable to check login status.", error);

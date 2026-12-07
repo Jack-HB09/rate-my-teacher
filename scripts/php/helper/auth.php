@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/connection.php';
 
 function recordAttempt(int $user_id, string $type, DateTimeInterface $expires): void
 {

@@ -1,8 +1,14 @@
 <?php
+
 declare(strict_types=1);
+
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
 
 require_once __DIR__ . '/helper/response.php';
 require_once __DIR__ . '/helper/auth_session.php';
+require_once __DIR__ . '/helper/connection.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -10,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 $request = json_decode(file_get_contents('php://input') ?: '');
+
 if (!is_object($request)) {
     sendJsonResponse(400, false, 'The request body must be a JSON object.');
 }
@@ -17,12 +24,14 @@ if (!is_object($request)) {
 $username = $request->username ?? null;
 $email = $request->email ?? null;
 $password = $request->password ?? null;
+
 $errors = [];
-$emailPattern = '/^[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+$/D';
+
+$emailPattern = '/^[A-Za-z0-9_%+\-]+(?:\.[A-Za-z0-9_%+\-]+)*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/D';
 
 if (!is_string($username) || trim($username) === '') {
     $errors['username']['required'] = true;
-} elseif (preg_match('/^[A-Za-z0-9._\x2D]{3,32}$/D', trim($username)) !== 1) {
+} elseif (preg_match('/^[A-Za-z0-9._\-]{3,32}$/D', trim($username)) !== 1) {
     $errors['username']['invalid'] = true;
 }
 
@@ -44,15 +53,19 @@ if (!is_string($password) || $password === '') {
     if (!$hasMinimumLength) {
         $errors['password']['min_length'] = true;
     }
+
     if (!$hasUppercase) {
         $errors['password']['uppercase'] = true;
     }
+
     if (!$hasLowercase) {
         $errors['password']['lowercase'] = true;
     }
+
     if (!$hasDigit) {
         $errors['password']['digit'] = true;
     }
+
     if (!$hasSpecialCharacter) {
         $errors['password']['special_character'] = true;
     }
@@ -60,6 +73,7 @@ if (!is_string($password) || $password === '') {
 
 $username = is_string($username) ? trim($username) : $username;
 $email = is_string($email) ? trim($email) : $email;
+
 if ($errors !== []) {
     sendJsonResponse(
         400,
@@ -69,18 +83,36 @@ if ($errors !== []) {
     );
 }
 
-// passed all validation checks, now we can register the user
 try {
-    $pdo = require __DIR__ . '/helper/connection.php';
+    $pdo = getDatabaseConnection();
+    
     $password_hash = password_hash($password, PASSWORD_ARGON2ID);
 
-    $stmt = $pdo->prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)");
-    $stmt->execute([$username, $email, $password_hash]);
+    $stmt = $pdo->prepare(
+        "INSERT INTO users (username, email, password_hash)
+         VALUES (?, ?, ?)"
+    );
+
+    $stmt->execute([
+        $username,
+        $email,
+        $password_hash
+    ]);
+
     require_once __DIR__ . '/helper/event-tracking.php';
+
     try {
-        logEvent($pdo, (int) $pdo->lastInsertId(), 2, 1);
+        logEvent(
+            $pdo,
+            (int) $pdo->lastInsertId(),
+            2,
+            1
+        );
     } catch (Throwable $eventError) {
-        error_log('Unable to record account-created event: ' . $eventError->getMessage());
+        error_log(
+            'Unable to record account-created event: ' .
+            $eventError->getMessage()
+        );
     }
 
     sendJsonResponse(
@@ -88,13 +120,47 @@ try {
         true,
         'Registration successful. You can now log in.'
     );
+
 } catch (PDOException $e) {
-    if ($e->getCode() == 23000) {
-        sendJsonResponse(409, false, 'That username or email address is already registered.');
+
+    // Show database error while debugging
+    error_log($e->getMessage());
+
+    if ((int)$e->getCode() === 23000) {
+        sendJsonResponse(
+            409,
+            false,
+            'That username or email address is already registered.',
+            ['debug' => $e->getMessage()]
+        );
     }
-    error_log('Database error during registration: ' . $e->getMessage());
-    sendJsonResponse(500, false, 'Unable to register your account right now.');
+
+    sendJsonResponse(
+        500,
+        false,
+        'Unable to register your account right now. (pdo)',
+        ['debug' => $e->getMessage()]
+    );
+
 } catch (RuntimeException $error) {
-    error_log('Registration configuration error: ' . $error->getMessage());
-    sendJsonResponse(500, false, 'Unable to register your account right now.');
+
+    error_log($error->getMessage());
+
+    sendJsonResponse(
+        500,
+        false,
+        'Unable to register your account right now.',
+        ['debug' => $error->getMessage()]
+    );
+
+} catch (Throwable $error) {
+
+    error_log($error->getMessage());
+
+    sendJsonResponse(
+        500,
+        false,
+        'An unexpected error occurred.',
+        ['debug' => $error->getMessage()]
+    );
 }

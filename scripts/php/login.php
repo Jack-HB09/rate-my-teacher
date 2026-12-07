@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helper/response.php';
 require_once __DIR__ . '/helper/auth_session.php';
+require_once __DIR__ . '/helper/connection.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -29,22 +30,31 @@ if (preg_match($identifierPattern, $user) !== 1) {
 $isUserEmail = str_contains($user, '@');
 
 try {
-    $connection = require __DIR__ . '/helper/connection.php';
+    $connection = getDatabaseConnection();
     if ($isUserEmail) {
-        $statement = $connection->prepare(
-            'SELECT id, email, password_hash, account_status, auth_version '
-            . 'FROM users WHERE email = :user LIMIT 1'
-        );
-        $statement->execute(['user' => $user]);
-    } else {
-        $statement = $connection->prepare(
-            'SELECT id, email, password_hash, account_status, auth_version '
-            . 'FROM users WHERE username = :user LIMIT 1'
-        );
-        $statement->execute(['user' => $user]);
-    }
 
-    $user = $statement->fetch();
+    $statement = $connection->prepare(
+        'SELECT id, email, password_hash, account_status
+         FROM users
+         WHERE email = :user
+         LIMIT 1'
+    );
+
+    $statement->execute(['user' => $user]);
+
+} else {
+
+    $statement = $connection->prepare(
+        'SELECT id, email, password_hash, account_status
+         FROM users
+         WHERE username = :user
+         LIMIT 1'
+    );
+
+    $statement->execute(['user' => $user]);
+
+}
+$user = $statement->fetch();
 } catch (PDOException | RuntimeException $error) {
     error_log('Login database error: ' . $error->getMessage());
     sendJsonResponse(500, false, 'Unable to verify your account right now.');
@@ -52,22 +62,21 @@ try {
 
 if (
     !is_array($user)
-    || $user['account_status'] !== 'active'
+    || $user['account_status'] != 1
     || !password_verify($password, $user['password_hash'])
 ) {
     sendJsonResponse(401, false, 'Invalid email or password.');
 }
-
+destroyAuthSession();
 if (!startAuthSession() || !session_regenerate_id(true)) {
     sendJsonResponse(500, false, 'Unable to start a secure session.');
 }
 
 $_SESSION['user_id'] = (int) $user['id'];
 $_SESSION['email'] = $user['email'];
-$_SESSION['auth_version'] = (int) $user['auth_version'];
-
 try {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
 } catch (Throwable $error) {
     error_log('Unable to create login CSRF token: ' . $error->getMessage());
     destroyAuthSession();
