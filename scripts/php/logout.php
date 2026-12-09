@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/helper/response.php';
 require_once __DIR__ . '/helper/auth_session.php';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'get') {
     header('Allow: POST');
     sendJsonResponse(405, false, 'Only POST requests are supported.');
 }

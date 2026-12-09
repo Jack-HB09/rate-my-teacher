@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="scripts/home.js" defer></script> 
+    <script src="scripts/messages.js"></script>
+    <link rel="stylesheet" href="style/messages.css">
+
+    <link rel="stylesheet" href="style/rating.css">
+    <title>Teacher | </title>
+</head>
+<body>
+    <div id="message"></div>
+    <header>
+        <a class="site-name" href="#top">RateMyTeacher</a>
+        <div class="utility-container">
+            <form class="search-form" role="search">
+                <img src="sources/search.svg" alt="" aria-hidden="true">
+                <label class="sr-only" for="teacher-search">Search reviews</label>
+                <input id="teacher-search" type="search" placeholder="Search reviews or subjects">
+                <button type="submit">Search</button>
+            </form>
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#featured">Find a teacher</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+    </nav>
+    <main>
+        <section class="teacher-card">
+
+        </section>
+
+        <section class="reviews">
+        
+        <!-- Header row: Teacher Name + Date/Subject Container -->
+        <a href="teachers.html?teacher=1" class="reviewed-teacher filterable">Regan Smith</a>
+        
+        <div class="review-meta">
+            <p class="updated-on">Updated on: 27-07-27</p>
+            <h2 class="reviewed-subject filterable">computer science</h2>
+        </div>
+
+        <!-- Review Text Content -->
+        <h1 class="review-header">Review title</h1>
+        <p class="review">
+            lorem ipsum dolor sit amet consectetur adipiscing elit consequat atque omnis et
+        </p>
+
+        <!-- Ratings Block -->
+        <div class="review-ratings-wrapper">
+            <section class="review-rating">
+                <div class="rating">
+                    <p class="review-rating-label">Subject Knowledge</p>
+                    <div class="review-rating-stars">★★★★★</div>
+                </div>
+
+                <div class="rating">
+                    <p class="review-rating-label">Communication</p>
+                    <div class="review-rating-stars">★★★★★</div>
+                </div>
+
+                <div class="rating">
+                    <p class="review-rating-label">Organisation</p>
+                    <div class="review-rating-stars">★★★★★</div>
+                </div>
+
+                <div class="rating">
+                    <p class="review-rating-label">Supportiveness</p>
+                    <div class="review-rating-stars">★★★★★</div>
+                </div>
+
+                <div class="rating">
+                    <p class="review-rating-label">Engagement</p>
+                    <div class="review-rating-stars">★★★★★</div>
+                </div>
+            </section>
+        </div>
+
+        <p class="close-review"></p>
+    </section>
+</div>
+
+    </main>
+    <footer>
+        <span>RateMyTeacher</span>
+        <nav aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="about.html">About</a>
+        </nav>
+    </footer>
+</body>
+</html>

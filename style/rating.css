@@ -1,91 +1,99 @@
-
 .reviews {
     box-sizing: border-box;
-    width: min(1120px, calc(100% - 48px));
-    margin: 0 auto;
-    padding: 8px 0 72px;
-    max-width: 1000px;
-    min-height: 620px;
-    margin: 20px auto;
-
-    background-color: #AAA9D9;
-    border-radius: 48px;
-
+    position: relative;
     display: flex;
     flex-direction: column;
-
-    font-family: Arial, Helvetica, sans-serif;
+    width: min(1000px, calc(100% - 48px));
+    min-height: fit-content;
+    margin: 20px auto;
+    padding: 48px 56px 64px;
+    border-radius: 48px;
+    background-color: #AAA9D9;
     color: #000;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Teacher name */
 .reviewed-teacher {
-    font-size: 80px;
-    font-weight: 700;
+    order: 1;
+    margin: 0 0 8px;
     color: #A60000;
-
-    margin: 0;
-    line-height: 1.1;
+    font-size: clamp(48px, 7vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
 }
 
-/* Date and subject container */
-.reviews > div:first-of-type {
+.review-meta {
     position: absolute;
-    /* See alternative positioning below */
-}
-
-/* Updated date */
-.updated-on {
-    color: #A60000;
-    font-size: 20px;
-    margin: 0;
-    text-align: right;
-}
-
-/* Subject badge */
-.reviewed-subject {
-    background-color: #fff;
-    border-radius: 25px;
-
-    width: 215px;
-    min-height: 85px;
-
+    top: 48px;
+    right: 56px;
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
 
-    text-align: center;
-    font-size: 24px;
-    font-weight: 700;
-
+.updated-on {
     margin: 0;
-    padding: 10px;
+    color: #A60000;
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-/* Review heading */
+.reviewed-subject {
+    display: flex;
+    min-width: 160px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 10px 28px;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
 .review-header {
-    font-size: 30px;
+    order: 2;
+    margin: 24px 0 16px;
+    font-size: 28px;
     font-weight: 400;
-    margin: 30px 0 48px;
 }
 
-/* Review description */
 .review {
-    font-size: 30px;
-    line-height: 1.25;
-    margin: 0 0 60px;
+    order: 3;
+    max-width: 100%;
+    margin: 0 0 180px;
+    font-size: 22px;
+    line-height: 1.45;
 }
 
+.review-ratings-wrapper {
+    position: absolute;
+    right: 56px;
+    bottom: 48px;
+    left: 56px;
+}
 
 .review-rating {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: auto;
-    gap: 25px 15px;
+    width: 100%;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 28px 16px;
+    margin: 0;
     text-align: center;
 }
 
-
+.rating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
 
 .rating:nth-child(1) {
     grid-column: 1 / 3;
@@ -106,9 +114,86 @@
 .rating:nth-child(5) {
     grid-column: 4 / 6;
 }
-.rating {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
+
+.review-rating-label {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.review-rating-stars {
+    color: #F5C518;
+    font-size: 32px;
+    letter-spacing: 2px;
+    line-height: 1;
+}
+
+.close-review {
+    order: 5;
+    margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+    .reviews {
+        min-height: auto;
+        padding: 32px 24px 40px;
+        border-radius: 32px;
+    }
+
+    .review-meta {
+        position: static;
+        display: contents;
+    }
+
+    .updated-on {
+        order: 1;
+        align-self: flex-start;
+        white-space: normal;
+    }
+
+    .reviewed-teacher {
+        order: 2;
+        font-size: clamp(36px, 10vw, 56px);
+    }
+
+    .reviewed-subject {
+        order: 3;
+        min-width: 0;
+        max-width: 100%;
+        align-self: flex-start;
+    }
+
+    .review-header {
+        order: 4;
+    }
+
+    .review {
+        order: 5;
+        margin-bottom: 32px;
+    }
+
+    .review-ratings-wrapper {
+        position: static;
+        order: 6;
+        width: 100%;
+    }
+
+    .review-rating {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .rating:nth-child(n) {
+        grid-column: auto;
+        justify-self: stretch;
+        margin: 0;
+    }
+
+    .review-rating-stars {
+        font-size: 28px;
+    }
+
+    .close-review {
+        order: 7;
+    }
 }
