@@ -122,10 +122,49 @@
 }
 
 .review-rating-stars {
-    color: #F5C518;
-    font-size: 32px;
-    letter-spacing: 2px;
-    line-height: 1;
+    width: min(200px, 100%);
+}
+
+.rating-stars-widget {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 6 / 1;
+    overflow: hidden;
+    background: #f5d776;
+    cursor: default;
+    touch-action: manipulation;
+}
+
+.rating-stars-background,
+.rating-stars-colour,
+.rating-stars-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.rating-stars-background {
+    background: #f5d776;
+}
+
+.rating-stars-colour {
+    z-index: 1;
+    background: #ffb51b;
+}
+
+.rating-stars-shape {
+    z-index: 2;
+}
+
+.rating-stars-input {
+    cursor: pointer;
+    touch-action: none;
+}
+
+.rating-stars-input:focus-visible {
+    outline: 2px solid #990000;
+    outline-offset: 3px;
 }
 
 .close-review {

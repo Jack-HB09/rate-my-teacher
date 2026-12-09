@@ -5,7 +5,7 @@ const teachers = [
         image: "images/teacher.jpg",
         description: "A supportive teacher who makes lessons clear, engaging, and useful.",
         ratings: {
-            subjectKnowledge: 4,
+            subjectKnowledge: 2,
             communication: 5,
             organisation: 5,
             supportiveness: 5,
@@ -80,15 +80,7 @@ function addTeacher(teacherData, container = document.getElementById("teacher-ca
 
         const stars = document.createElement("div");
         stars.className = "teacher-profile-rating-stars";
-        stars.setAttribute("role", "img");
-        stars.setAttribute("aria-label", `${score} out of 5 stars`);
-
-        const filledStars = document.createElement("span");
-        filledStars.textContent = "★".repeat(score);
-        const emptyStars = document.createElement("span");
-        emptyStars.className = "empty";
-        emptyStars.textContent = "★".repeat(5 - score);
-        stars.append(filledStars, emptyStars);
+        new window.RatingStars(stars, score).render();
 
         rating.append(ratingLabel, stars);
         ratings.append(rating);

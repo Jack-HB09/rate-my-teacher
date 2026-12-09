@@ -74,15 +74,8 @@
 }
 
 .teacher-profile-rating-stars {
-    color: #ffb51b;
-    font-size: 38px;
-    letter-spacing: 3px;
-    line-height: 1;
-    white-space: nowrap;
-}
-
-.teacher-profile-rating-stars .empty {
-    color: #ffffff;
+    margin: 0 auto;
+    width: min(180px, 100%);
 }
 
 .teacher-profile-message {
