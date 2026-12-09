@@ -66,6 +66,7 @@ submitButton.addEventListener("click", async event => {
         }
 
         if (!response.ok || !message.success) {
+            showLoginNotification("error", "Sign-in failed", message.body, 2000);
             return;
         }
         const data = result.data;

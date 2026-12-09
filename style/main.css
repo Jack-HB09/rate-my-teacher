@@ -165,6 +165,40 @@ footer a:hover,
     font-weight: 700;
 }
 
+.username-menu {
+    position: relative;
+}
+
+.account-functions {
+    position: absolute;
+    top: calc(100% - 2px);
+    right: -12px;
+    z-index: 10;
+    min-width: calc(100% + 24px);
+    margin: 0;
+    padding: 8px 12px 12px;
+    display: none;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid #d5d5d5;
+    border-radius: 4px;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 15%);
+}
+
+.username-menu:hover .account-functions,
+.username-menu:focus-within .account-functions {
+    display: block;
+}
+
+.account-functions li {
+    padding: 6px 4px;
+    cursor: pointer;
+}
+
+.account-functions li:hover {
+    background: #f2f2f2;
+}
+
 .account-status {
     width: min(1200px, calc(100% - 48px));
     margin: 8px auto 0;
