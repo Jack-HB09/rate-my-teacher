@@ -17,7 +17,7 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
             ["supportiveness", "Supportiveness"],
             ["engagement", "Engagement"]
         ];
-
+        const teacherid = 1
         const ratingsHTML = ratingCategories.map(([key, label]) => {
             const score = Math.max(0, Math.min(5, Number(ratings[key]) || 0));
             const stars = "★".repeat(score) + "☆".repeat(5 - score);
@@ -30,7 +30,7 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
         }).join("");
 
         reviewElement.innerHTML = `
-    <h2 class="reviewed-teacher filterable">${teacher}</h2>
+    <a class="reviewed-teacher filterable" href="teachers.html?teacher=${teacherid}">${teacher}</a>
     <div class="review-meta">
         <p class="updated-on">Updated on: ${date}</p>
         <h2 class="reviewed-subject filterable">${subject}</h2>
