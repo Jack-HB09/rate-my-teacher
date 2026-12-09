@@ -130,7 +130,7 @@
     width: 100%;
     aspect-ratio: 6 / 1;
     overflow: hidden;
-    background: #f5d776;
+    background: red;
     cursor: default;
     touch-action: manipulation;
 }
@@ -145,12 +145,13 @@
 }
 
 .rating-stars-background {
-    background: #f5d776;
+    background: white;
+
 }
 
 .rating-stars-colour {
     z-index: 1;
-    background: #ffb51b;
+    background: #ffcc23;
 }
 
 .rating-stars-shape {

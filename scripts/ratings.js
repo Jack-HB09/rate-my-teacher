@@ -7,7 +7,7 @@ class RatingStars {
         }
 
         this.container = container;
-        this.value = this.normalise(value);
+        this.value = value;
         this.onChange = typeof onChange === "function" ? onChange : null;
         this.interactive = false;
         this.root = null;
@@ -19,7 +19,7 @@ class RatingStars {
             return 0;
         }
 
-        return Math.max(0, Math.min(5, numericValue));
+        return numericValue;
     }
 
     getValue() {
@@ -27,9 +27,9 @@ class RatingStars {
     }
 
     setValue(value) {
-        this.value = this.normalise(value);
+        this.value = value;
         if (this.interactive) {
-            this.value = Math.max(1, Math.min(5, Math.ceil(this.value)));
+            this.value = this.value;
             this.container.dataset.rating = String(this.value);
         }
         this.update();
@@ -99,6 +99,7 @@ class RatingStars {
         background.className = "rating-stars-background";
         const colour = document.createElement("div");
         colour.className = "rating-stars-colour";
+        colour.style.width = `${(this.value)/5 * 100}%`;
         const svg = this.createSvg();
         svg.classList.add("rating-stars-shape");
         root.append(background, colour, svg);
@@ -110,7 +111,6 @@ class RatingStars {
     }
 
     inputreview() {
-        console.log("helllo")
         this.interactive = true;
         this.value = Math.max(1, Math.min(5, Math.ceil(this.value)));
         this.container.classList.add("editable");

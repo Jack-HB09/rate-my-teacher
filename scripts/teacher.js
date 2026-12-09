@@ -5,11 +5,11 @@ const teachers = [
         image: "images/teacher.jpg",
         description: "A supportive teacher who makes lessons clear, engaging, and useful.",
         ratings: {
-            subjectKnowledge: 2,
+            subjectKnowledge: 3.76,
             communication: 5,
             organisation: 5,
             supportiveness: 5,
-            engagement: 5
+            engagement: 0
         }
     }
 ];
@@ -69,7 +69,7 @@ function addTeacher(teacherData, container = document.getElementById("teacher-ca
     teacherRatingCategories.forEach(([key, label]) => {
         const numericRating = Number(teacherData.ratings[key] ?? 0);
         const score = Number.isFinite(numericRating)
-            ? Math.max(0, Math.min(5, Math.round(numericRating)))
+            ? numericRating
             : 0;
         const rating = document.createElement("div");
         rating.className = "teacher-profile-rating";
