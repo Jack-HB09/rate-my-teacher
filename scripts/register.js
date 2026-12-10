@@ -4,6 +4,8 @@ const email = document.getElementById("register-email");
 const password = document.getElementById("register-password");
 const submitButton = document.getElementById("register-submit");
 const messageContainer = document.getElementById("message");
+const isTeacherCheckbox = document.getElementById("isteacher");
+const subjectSelect = document.getElementById("register-subject");
 
 
 function showLoginNotification(type, title, content, duration = 4000) {
@@ -30,6 +32,10 @@ try {
             body: JSON.stringify({
                 username: username.value.trim(),
                 email: email.value.trim(),
+                is_teacher: isTeacherCheckbox.checked,
+                subject: isTeacherCheckbox.checked
+                    ? Number(subjectSelect.value)
+                    : null,
                 password: password.value
             }),
             cache: "no-store"
@@ -67,3 +73,20 @@ try {
         //window.location.href = "login.html"; // Redirect to login page after registration
     }
 });
+
+const isteacher = document.getElementById("isteacher");
+isteacher.addEventListener("change", () => {
+    if (isteacher.checked) {
+        document.getElementById("for-teacher").style.display = "block";
+        document.getElementById("register-subject").required = true;
+        document.getElementById("register-subject").style.display = "block";
+        document.getElementById("register-subject").required = true;
+        
+    }else{
+        document.getElementById("for-teacher").style.display = "none";
+        document.getElementById("register-subject").required = false;
+        document.getElementById("register-subject").style.display = "none";
+        document.getElementById("register-subject").required = false;
+        
+    }
+})

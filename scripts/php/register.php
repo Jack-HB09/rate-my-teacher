@@ -24,6 +24,8 @@ if (!is_object($request)) {
 $username = $request->username ?? null;
 $email = $request->email ?? null;
 $password = $request->password ?? null;
+$isTeacher = $request->is_teacher ?? false;
+$subject = $request->subject ?? null;
 
 $errors = [];
 
@@ -71,6 +73,18 @@ if (!is_string($password) || $password === '') {
     }
 }
 
+if (!is_bool($isTeacher)) {
+    $errors['is_teacher']['invalid'] = true;
+}
+
+if ($isTeacher) {
+    if (!is_int($subject) || $subject < 1 || $subject > 8) {
+        $errors['subject']['invalid'] = true;
+    }
+} else {
+    $subject = null;
+}
+
 $username = is_string($username) ? trim($username) : $username;
 $email = is_string($email) ? trim($email) : $email;
 
@@ -85,19 +99,33 @@ if ($errors !== []) {
 
 try {
     $pdo = getDatabaseConnection();
-    
+    $pdo->beginTransaction();
+
     $password_hash = password_hash($password, PASSWORD_ARGON2ID);
 
     $stmt = $pdo->prepare(
-        "INSERT INTO users (username, email, password_hash)
-         VALUES (?, ?, ?)"
+        "INSERT INTO users (username, email, password_hash, role)
+         VALUES (?, ?, ?, ?)"
     );
 
     $stmt->execute([
         $username,
         $email,
-        $password_hash
+        $password_hash,
+        $isTeacher ? 2 : 1
     ]);
+
+    $userId = (int) $pdo->lastInsertId();
+
+    if ($isTeacher) {
+        $teacherStmt = $pdo->prepare(
+            "INSERT INTO teachers (user_id, subject)
+             VALUES (?, ?)"
+        );
+        $teacherStmt->execute([$userId, $subject]);
+    }
+
+    $pdo->commit();
 
     require_once __DIR__ . '/helper/event-tracking.php';
 
@@ -122,6 +150,9 @@ try {
     );
 
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
     // Show database error while debugging
     error_log($e->getMessage());
@@ -143,6 +174,9 @@ try {
     );
 
 } catch (RuntimeException $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
     error_log($error->getMessage());
 
@@ -154,6 +188,9 @@ try {
     );
 
 } catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
     error_log($error->getMessage());
 
