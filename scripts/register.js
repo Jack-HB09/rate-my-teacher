@@ -3,7 +3,7 @@ const username = document.getElementById("register-username");
 const email = document.getElementById("register-email");
 const password = document.getElementById("register-password");
 const submitButton = document.getElementById("register-submit");
-const messageContainer = document.getElementById("messages");
+const messageContainer = document.getElementById("message");
 
 
 function showLoginNotification(type, title, content, duration = 4000) {

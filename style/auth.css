@@ -10,9 +10,7 @@ body {
     min-height: 100vh;
     font-family: Arial, Helvetica, sans-serif;
     background: #f2f2f2;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    display: block;
     color: #111;
 }
 
@@ -26,17 +24,27 @@ body {
 
 /* ===== Form Container ===== */
 
+main {
+    min-height: calc(100vh - 154px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .account-menu {
     width: 100%;
     max-width: 480px;
     padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .login-form {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-
+    width: 100%;
     background: #ffffff;
     padding: 2.5rem;
     border: 1px solid #d7d7d7;
@@ -79,6 +87,24 @@ body {
 
 .login-form input:invalid:not(:placeholder-shown) {
     border-color: #d60000;
+}
+
+/* ===== Teacher Checkbox ===== */
+
+.teacher-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.login-form .teacher-option input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    accent-color: #b31206;
+    cursor: pointer;
 }
 
 /* ===== Buttons ===== */
@@ -164,4 +190,8 @@ body {
     .login-form {
         padding: 1.5rem;
     }
+}
+
+#for-teacher, #register-subject  {
+    display: none;
 }

@@ -15,8 +15,42 @@
 </head>
 
 <body>
-    <div id="messages"></div>
-    <div id="account-menu" class="account-menu">
+    <div id="message"></div>
+    <header>
+        <a class="site-name" href="#top">RateMyTeacher</a>
+        <div class="utility-container">
+            <form class="search-form" role="search">
+                <img src="sources/search.svg" alt="" aria-hidden="true">
+                <label class="sr-only" for="teacher-search">Search reviews</label>
+                <input id="teacher-search" type="search" placeholder="Search reviews or subjects">
+                <button type="submit">Search</button>
+            </form>
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <div class="username-menu">
+                        <p id="username"></p>
+                        <ul class="account-functions">
+                            <li><a id="account-logout">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+        <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#featured">Find a teacher</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+    </nav>
+    <main><div id="account-menu" class="account-menu">
         <form id="login-form" class="login-form">
             <label for="login-email">Username or Email</label>
             <input id="login-email" name="user" type="text" autocomplete="username" required
@@ -27,6 +61,9 @@
             <button id="login-submit" class="login-submit" type="button">Sign in</button>
         </form>
     </div>
+
+    </main>
+    
 </body>
 
 </html>

@@ -7,6 +7,7 @@
     <link href="style/main.css" rel="stylesheet">
     <script src="scripts/validation.js" defer></script>
     <script src="scripts/register.js" defer></script>
+    <script src="scripts/messages.js"></script>
     <link rel="stylesheet" href="style/messages.css">
     <link rel="stylesheet" href="style/auth.css">
     <title>Document</title>
@@ -14,25 +15,60 @@
 
 <body>
     <div id="message"></div>
-    <div id="account-menu" class="account-menu">
-        <form id="register-form" class="login-form">
-            <label for="register-username">Username</label>
-            <input id="register-username" name="username" type="text" autocomplete="username" required
-                pattern="[A-Za-z0-9._\x2D]{3,32}"
-                title="Use 3-32 letters, numbers, dots, underscores or hyphens.">
-            <label for="register-email">Email</label>
-            <input id="register-email" name="email" type="email" autocomplete="email" required
-                pattern="[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+"
-                title="Enter a valid email address.">
-            <label for="register-password">Password</label>
-            <input id="register-password" name="password" type="password" autocomplete="new-password" required
-                pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\x21\x40\x23\x24\x25\x5E\x26\x2A\x28\x29\x2C\x2E\x3F\x22\x3A\x7B\x7D\x7C\x3C\x3E])[\s\S]{8,}"
-                title="Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.">
-            <button id="register-submit" class="register-submit" type="submit">Register</button>
-        </form>
-        <p id="account-status" class="account-status" aria-live="polite" hidden></p>
-        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-    </div>
+    <header>
+        <a class="site-name" href="#top">RateMyTeacher</a>
+        <div class="utility-container">
+        </div>
+    </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#featured">Find a teacher</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+    </nav>
+    <main>
+        <div id="account-menu" class="account-menu">
+            <form id="register-form" class="login-form">
+                <label for="register-name">name</label>
+                <input id="register-name" name="name" type="text" autocomplete="username" required
+                    pattern="[A-Za-z0-9._\x2D]{3,32}" title="Use 3-32 letters, numbers, dots, underscores or hyphens.">
+
+                <label for="register-email">Email</label>
+                <input id="register-email" name="email" type="email" autocomplete="email" required
+                    pattern="[A-Za-z0-9_%+\x2D]+(?:\.[A-Za-z0-9_%+\x2D]+)*@[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\x2D]{0,61}[A-Za-z0-9])?)+"
+                    title="Enter a valid email address.">
+
+                <div class="teacher-option">
+                    <label for="isteacher">Are you a teacher?</label>
+                    <input id="isteacher" name="isteacher" type="checkbox">
+                </div>
+
+                <label id="for-teacher" for="register-subject">Subject</label>
+                <select id="register-subject" name="subject" required >
+                    <option value="Maths">Maths</option>
+                    <option value="English">English</option>
+                    <option value="Science">Science</option>
+                    <option value="History">History</option>
+                    <option value="Geography">Geography</option>
+                    <option value="Art">Art</option>
+                    <option value="Music">Music</option>
+                    <option value="Physical Education">Physical Education</option></select>
+
+                <label for="register-password">Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" required
+                    pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\x21\x40\x23\x24\x25\x5E\x26\x2A\x28\x29\x2C\x2E\x3F\x22\x3A\x7B\x7D\x7C\x3C\x3E])[\s\S]{8,}"
+                    title="Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.">
+                <label for="register-password"> Confirm Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" required
+                    title="Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.">
+                <button id="register-submit" class="register-submit" type="submit">Register</button>"
+            </form>
+            <p id="account-status" class="account-status" aria-live="polite" hidden></p>
+            <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        </div>
+    </main>
+
 </body>
 
 </html>
