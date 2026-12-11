@@ -1,12 +1,26 @@
 const registerform = document.getElementById("register-form");
-const username = document.getElementById("register-username");
+const username = document.getElementById("register-name");
 const email = document.getElementById("register-email");
 const password = document.getElementById("register-password");
+const confirmPassword = document.getElementById("register-confirm-password");
 const submitButton = document.getElementById("register-submit");
 const messageContainer = document.getElementById("message");
 const isTeacherCheckbox = document.getElementById("isteacher");
 const subjectSelect = document.getElementById("register-subject");
+const authMessage = document.getElementById("register-errors");
 
+async function readJsonResponse(response) {
+    if(response.status === 409) {
+        return {"authmessage": "Name or email already exists."};
+    }
+
+    const result = await response.json()
+    if (!result || typeof result !== "object" || Array.isArray(result)) {
+        throw new TypeError("The server returned an invalid response.");
+    }
+
+    return result;
+}
 
 function showLoginNotification(type, title, content, duration = 4000) {
     new MessageNotification({
@@ -20,6 +34,15 @@ function showLoginNotification(type, title, content, duration = 4000) {
 submitButton.addEventListener("click", async event => {
     event.preventDefault();
 
+    // check if all fields are filled
+    if(!username.value.trim() || !email.value.trim() || !password.value || !(isTeacherCheckbox.checked && subjectSelect.value) || !confirmPassword.value) { 
+        if(confirmPassword.value !== password.value){
+            authMessage.textContent = "Passwords do not match.";
+        }else{
+            authMessage.textContent = "Please fill in all fields.";
+        }
+        return;
+    }
     submitButton.disabled = true;
     
 try {
@@ -40,7 +63,12 @@ try {
             }),
             cache: "no-store"
         });
-        const result = await readJsonResponse(response);
+        const result = await readJsonResponse(response)
+        if (result.authmessage) {
+            showLoginNotification("error", "Registration Failed", result.authmessage, 3000);
+            authMessage.textContent = result.authmessage;
+            return;
+        }
         const message = result.message;
         if (
             !message
@@ -65,6 +93,7 @@ try {
         showLoginNotification("success", "Registered", "You have been registered successfully.", 3000);
     }catch (error){
         showLoginNotification("error", "Registration Failed", "An error occurred during registration. Please try again.", 3000);
+        if(error )
         console.error("Unable to register.", error);
         authMessage.textContent = "Unable to register. Please try again.";
     }

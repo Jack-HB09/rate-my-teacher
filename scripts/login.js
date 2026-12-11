@@ -3,7 +3,8 @@ const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
 const submitButton = document.getElementById("login-submit");
-const messageContainer = document.getElementById("messages");
+const messageContainer = document.getElementById("message");
+const authMessage = document.getElementById("login-errors");
 let authStateUpdated = false;
 let csrfToken = null;
 
@@ -27,15 +28,26 @@ function showLoginNotification(type, title, content, duration = 4000) {
 }
 
 async function readJsonResponse(response) {
-    const result = await response.json();
+    if(response.status === 409) {
+        return {"authmessage": "Name or email already exists."};
+    }
+
+    const result = await response.json()
     if (!result || typeof result !== "object" || Array.isArray(result)) {
         throw new TypeError("The server returned an invalid response.");
     }
+
     return result;
 }
 
 submitButton.addEventListener("click", async event => {
     event.preventDefault();
+
+    if(!loginEmail.value.trim() || !loginPassword.value) {
+        authMessage.textContent = "Please fill in all fields.";
+        return;
+    }
+
     if (!(submitButton instanceof HTMLButtonElement)) {
         throw new Error("The sign-in button was not found.");
     }

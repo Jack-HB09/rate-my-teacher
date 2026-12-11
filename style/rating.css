@@ -1,11 +1,25 @@
 .reviews {
-    box-sizing: border-box;
-    position: relative;
+    width: min(1120px, calc(100% - 48px));
+    margin: 20px auto;
     display: flex;
     flex-direction: column;
-    width: min(1000px, calc(50% - 48px));
-    min-height: fit-content;
-    margin: 20px auto;
+    gap: 32px;
+}
+
+.review-card {
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "teacher meta"
+        "header header"
+        "review review"
+        "ratings ratings";
+    column-gap: 32px;
+    width: 100%;
+    min-height: 260px;
+    margin: 0;
     padding: 48px 56px 64px;
     border-radius: 48px;
     background-color: #AAA9D9;
@@ -14,7 +28,7 @@
 }
 
 .reviewed-teacher {
-    order: 1;
+    grid-area: teacher;
     margin: 0 0 8px;
     color: #A60000;
     font-size: clamp(24px, 3vw, 40px);
@@ -23,9 +37,8 @@
 }
 
 .review-meta {
-    position: absolute;
-    top: 48px;
-    right: 56px;
+    position: static;
+    grid-area: meta;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -58,25 +71,24 @@
 }
 
 .review-header {
-    order: 2;
-    margin: 40px 0 16px;
+    grid-area: header;
+    margin: 28px 0 12px;
     font-size: 28px;
     font-weight: 400;
 }
 
 .review {
-    order: 3;
+    grid-area: review;
     max-width: 100%;
-    margin: 0 0 180px;
+    margin: 0 0 32px;
     font-size: 22px;
     line-height: 1.45;
 }
 
 .review-ratings-wrapper {
-    position: absolute;
-    right: 56px;
-    bottom: 48px;
-    left: 56px;
+    position: static;
+    grid-area: ratings;
+    width: 100%;
 }
 
 .review-rating {
@@ -169,12 +181,18 @@
 }
 
 .close-review {
-    order: 5;
-    margin-top: 24px;
+    display: none;
 }
 
 @media (max-width: 768px) {
     .reviews {
+        width: calc(100% - 32px);
+        gap: 24px;
+    }
+
+    .review-card {
+        display: flex;
+        flex-direction: column;
         min-height: auto;
         padding: 32px 24px 40px;
         border-radius: 32px;

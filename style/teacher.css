@@ -90,7 +90,6 @@
         padding: 32px 24px;
         border-radius: 48px 48px 0 0;
     }
-
     .teacher-profile-heading {
         grid-template-columns: 120px minmax(0, 1fr);
         gap: 24px;

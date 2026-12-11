@@ -31,12 +31,6 @@ $errors = [];
 
 $emailPattern = '/^[A-Za-z0-9_%+\-]+(?:\.[A-Za-z0-9_%+\-]+)*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/D';
 
-if (!is_string($username) || trim($username) === '') {
-    $errors['username']['required'] = true;
-} elseif (preg_match('/^[A-Za-z0-9._\-]{3,32}$/D', trim($username)) !== 1) {
-    $errors['username']['invalid'] = true;
-}
-
 if (!is_string($email) || trim($email) === '') {
     $errors['email']['required'] = true;
 } elseif (preg_match($emailPattern, trim($email)) !== 1) {
@@ -101,6 +95,36 @@ try {
     $pdo = getDatabaseConnection();
     $pdo->beginTransaction();
 
+    $lowerUsername = strtolower(trim($username));
+
+    $checkuserStmt = $pdo->prepare("
+    SELECT id FROM users 
+    WHERE LOWER(username) = :username 
+       OR LOWER(email) = :email
+");
+
+    $checkuserStmt->execute([
+        ':username' => $lowerUsername,
+        ':email' => $lowerUsername
+    ]);
+    if (!$checkuserStmt->rowCount()) {
+        sendJsonResponse(
+            409,
+            false,
+            'That username or email address is already registered.'
+        );
+        return;
+    }
+
+    $checkuserStmt->execute();
+    if ($checkuserStmt->fetch()) {
+        sendJsonResponse(
+            409,
+            false,
+            'That username or email address is already registered.'
+        );
+        return;
+    }
     $password_hash = password_hash($password, PASSWORD_ARGON2ID);
 
     $stmt = $pdo->prepare(
@@ -157,7 +181,7 @@ try {
     // Show database error while debugging
     error_log($e->getMessage());
 
-    if ((int)$e->getCode() === 23000) {
+    if ((int) $e->getCode() === 23000) {
         sendJsonResponse(
             409,
             false,

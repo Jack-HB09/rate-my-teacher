@@ -200,17 +200,38 @@ document.querySelectorAll(".review-rating-stars").forEach(starsElement => {
     }
 });
 
-function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
+function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
     try {
-        const container = document.getElementById("review-container");
+        const reviewContainer = container instanceof HTMLElement
+            ? container
+            : document.getElementById("review-container")
+                || document.querySelector(".reviews");
         
-        if (!container) {
-            console.error("❌ No element with id='review-container' found");
-            return;
+        if (!reviewContainer) {
+            console.error("No review container found.");
+            return null;
         }
 
-        const reviewElement = document.createElement("section");
-        reviewElement.classList.add("reviews");
+        if (
+            !teacher
+            || !date
+            || !subject
+            || !reviewtitle
+            || !reviewtext
+            || !ratings
+        ) {
+            throw new TypeError("Review details and ratings are required.");
+        }
+
+        const escapeHtml = value => String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+        const reviewElement = document.createElement("article");
+        reviewElement.classList.add("review-card");
 
         const ratingCategories = [
             ["subjectknowledge", "Subject Knowledge"],
@@ -222,22 +243,22 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
         const editableRatings = ratings.editable === true
             ? ratingCategories.map(([key]) => key)
             : Array.isArray(ratings.editable) ? ratings.editable : [];
-        const teacherid = 1
+        const teacherIdValue = encodeURIComponent(String(teacherId));
         const ratingsHTML = ratingCategories.map(([key, label]) => `
                 <div class="rating">
-                    <p class="review-rating-label">${label}</p>
+                    <p class="review-rating-label">${escapeHtml(label)}</p>
                     <div class="review-rating-stars${editableRatings.includes(key) ? " editable" : ""}" data-rating="${Number(ratings[key]) || 0}"></div>
                 </div>
             `).join("");
 
         reviewElement.innerHTML = `
-    <a class="reviewed-teacher filterable" href="teachers.html?teacher=${teacherid}">${teacher}</a>
+    <a class="reviewed-teacher filterable" href="teachers.html?teacher=${teacherIdValue}">${escapeHtml(teacher)}</a>
     <div class="review-meta">
-        <p class="updated-on">Updated on: ${date}</p>
-        <h2 class="reviewed-subject filterable">${subject}</h2>
+        <p class="updated-on">Updated on: ${escapeHtml(date)}</p>
+        <h2 class="reviewed-subject filterable">${escapeHtml(subject)}</h2>
     </div>
-    <h1 class="review-header">${reviewtitle}</h1>
-    <p class="review">${reviewtext}</p>
+    <h1 class="review-header">${escapeHtml(reviewtitle)}</h1>
+    <p class="review">${escapeHtml(reviewtext)}</p>
     <div class="review-ratings-wrapper">
         <section class="review-rating">
             ${ratingsHTML}
@@ -246,7 +267,7 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
     <p class="close-review"></p>
 `;
 
-        container.appendChild(reviewElement);
+        reviewContainer.appendChild(reviewElement);
         reviewElement.querySelectorAll(".review-rating-stars").forEach(starsElement => {
             const rating = new RatingStars(starsElement, starsElement.dataset.rating);
             if (starsElement.classList.contains("editable")) {
@@ -255,8 +276,10 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings) {
                 rating.render();
             }
         });
-        console.log("✅ Review added successfully");
+        console.log("Review added successfully");
+        return reviewElement;
     } catch (err) {
-        console.error("❌ Error while adding review:", err);
+        console.error("Error while adding review:", err);
+        return null;
     }
 }
