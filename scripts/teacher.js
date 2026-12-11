@@ -2,7 +2,7 @@ const teachers = [
     {
         id: "1",
         name: "Regan Smith",
-        image: "images/teacher.jpg",
+        subject: 9,
         description: "A supportive teacher who makes lessons clear, engaging, and useful.",
         ratings: {
             subjectKnowledge: 3.76,
@@ -22,7 +22,29 @@ const teacherRatingCategories = [
     ["engagement", "Engagement"]
 ];
 
-function addTeacher(teacherData, container = document.getElementById("teacher-card")) {
+async function loadSubjects() {
+  const response = await fetch('scripts/subject.json', { cache: 'no-store' });
+  
+  if (!response.ok) {
+    throw new Error(`Failed to load subjects: ${response.status} ${response.statusText}`);
+  }
+  
+  const subjects = await response.json();
+  
+  if (!subjects || typeof subjects !== 'object' || Array.isArray(subjects)) {
+    throw new TypeError('The subject data is invalid.');
+  }
+  
+  return subjects;
+}
+
+function getSubjectName(subjectId, subjects) {
+  const entry = Object.entries(subjects).find(([, id]) => id === subjectId);
+  return entry ? entry[0] : 'Unknown subject';
+}
+
+
+async function addTeacher(teacherData, container = document.getElementById("teacher-card")) {
     if (!(container instanceof HTMLElement)) {
         throw new Error("The teacher profile container was not found.");
     }
@@ -30,12 +52,12 @@ function addTeacher(teacherData, container = document.getElementById("teacher-ca
     if (
         !teacherData
         || typeof teacherData.name !== "string"
-        || typeof teacherData.image !== "string"
+        || !Number.isInteger(teacherData.subject)
         || typeof teacherData.description !== "string"
         || !teacherData.ratings
         || typeof teacherData.ratings !== "object"
     ) {
-        throw new TypeError("Teacher data must include a name, image, description, and ratings.");
+        throw new TypeError("Teacher data must include a name, subject, description, and ratings.");
     }
 
     const profile = document.createElement("article");
@@ -44,22 +66,30 @@ function addTeacher(teacherData, container = document.getElementById("teacher-ca
     const heading = document.createElement("div");
     heading.className = "teacher-profile-heading";
 
-    const image = document.createElement("img");
-    image.className = "teacher-profile-image";
-    image.src = teacherData.image;
-    image.alt = `Photo of ${teacherData.name}`;
 
     const introduction = document.createElement("div");
+    introduction.className = "teacher-profile-introduction";
+
     const name = document.createElement("h1");
     name.className = "teacher-profile-name";
     name.textContent = teacherData.name;
+
+    const subject = document.createElement("p");
+    subject.className = "teacher-profile-subject";
+    try {
+        const subjects = await loadSubjects();
+        subject.textContent = getSubjectName(teacherData.subject, subjects);
+    } catch (error) {
+        console.error("Unable to load the teacher subject.", error);
+        subject.textContent = "Unknown subject";
+    }
 
     const description = document.createElement("p");
     description.className = "teacher-profile-description";
     description.textContent = teacherData.description;
 
-    introduction.append(name, description);
-    heading.append(image, introduction);
+    introduction.append(name, subject, description);
+    heading.append(introduction);
     profile.append(heading);
 
     const ratings = document.createElement("div");

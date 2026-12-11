@@ -50,7 +50,7 @@
         <section class="teacher-card" id="teacher-card" aria-label="Teacher profile"></section>
 
         <section class="reviews">
-            <article class="review-card review-template" id="review-template" hidden>
+            <div class = "review-card">
                 <!-- Header row: Teacher Name + Date/Subject Container -->
                 <h2 class="reviewed-teacher filterable">Regan Smith</h2>
 
@@ -93,11 +93,60 @@
                             <div class="review-rating-stars editable ">★★★★★</div>
                         </div>
                     </section>
+                </div><p class="close-review"></p>
+            </div>
+            
+        </section>
+
+        <div id="review-form">
+            <form id="reviewForm">
+                <!-- Hidden / System Fields -->
+
+                <div class="form-group">
+                    <label for="reviewTitle">Review Title</label>
+                    <input type="text" id="reviewTitle" name="reviewTitle" placeholder="Excellent teacher!" required>
                 </div>
 
-                <p class="close-review"></p>
-            </article>
-        </section>
+                <div class="form-group">
+                    <label for="reviewText">Review Comments</label>
+                    <textarea id="reviewText" name="reviewText" rows="4"
+                        placeholder="John explains difficult topics clearly..." required></textarea>
+                </div>
+
+                <!-- Ratings Object -->
+                <div class="review-ratings-wrapper">
+                    <section class="review-rating">
+                        <div class="rating">
+                            <p class="review-rating-label">Subject Knowledge</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+
+                        <div class="rating">
+                            <p class="review-rating-label">Communication</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+
+                        <div class="rating">
+                            <p class="review-rating-label">Organisation</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+
+                        <div class="rating">
+                            <p class="review-rating-label">Supportiveness</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+
+                        <div class="rating">
+                            <p class="review-rating-label">Engagement</p>
+                            <div class="review-rating-stars editable ">★★★★★</div>
+                        </div>
+                    </section>
+                </div>
+
+                <button type="submit">Submit Review</button>
+            </form>
+        </div>
+        </div>
 
     </main>
     <footer>

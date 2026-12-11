@@ -8,32 +8,50 @@
 }
 
 .teacher-profile-heading {
-    display: grid;
-    grid-template-columns: 184px minmax(0, 1fr);
-    align-items: center;
-    gap: 64px;
+    display: block;
+    min-width: 0;
 }
 
-.teacher-profile-image {
-    width: 184px;
-    height: 184px;
-    display: block;
-    object-fit: cover;
-    object-position: right center;
-    background: #ffffff;
+.teacher-profile-introduction {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "name subject"
+        "description description";
+    align-items: start;
+    gap: 12px 24px;
+    width: 100%;
 }
 
 .teacher-profile-name {
-    margin: 0 0 16px;
+    grid-area: name;
+    min-width: 0;
+    margin: 0;
     color: #a60000;
     font-size: clamp(36px, 5vw, 48px);
     font-weight: 700;
     line-height: 1.1;
 }
 
+.teacher-profile-subject {
+    grid-area: subject;
+    margin: 4px 0 0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #111111;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .teacher-profile-description {
+    grid-area: description;
+    width: 100%;
     max-width: 560px;
-    margin: 0;
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
     font-size: 20px;
     font-weight: 700;
     line-height: 1.25;
@@ -91,18 +109,23 @@
         border-radius: 48px 48px 0 0;
     }
     .teacher-profile-heading {
-        grid-template-columns: 120px minmax(0, 1fr);
-        gap: 24px;
+        display: block;
     }
-
-    .teacher-profile-image {
-        width: 120px;
-        height: 120px;
+    .teacher-profile-introduction {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 12px;
     }
 
     .teacher-profile-name {
-        margin-bottom: 10px;
         font-size: clamp(28px, 7vw, 38px);
+    }
+
+    .teacher-profile-subject {
+        max-width: 180px;
+        margin-top: 2px;
+        font-size: 16px;
+        white-space: normal;
+        text-align: center;
     }
 
     .teacher-profile-description {
@@ -130,15 +153,18 @@
 }
 
 @media (max-width: 420px) {
-    .teacher-profile-heading {
+    .teacher-profile-introduction {
         grid-template-columns: 1fr;
-        justify-items: start;
-        gap: 18px;
+        grid-template-areas:
+            "name"
+            "subject"
+            "description";
+        gap: 10px;
     }
 
-    .teacher-profile-image {
-        width: 144px;
-        height: 144px;
+    .teacher-profile-subject {
+        justify-self: start;
+        max-width: 100%;
     }
 
     .teacher-profile-ratings {

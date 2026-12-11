@@ -72,7 +72,7 @@ if (!is_bool($isTeacher)) {
 }
 
 if ($isTeacher) {
-    if (!is_int($subject) || $subject < 1 || $subject > 8) {
+    if (!is_int($subject) || $subject < 1 || $subject > 9) {
         $errors['subject']['invalid'] = true;
     }
 } else {
