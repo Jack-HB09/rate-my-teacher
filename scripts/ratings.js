@@ -412,8 +412,14 @@ if (reviewSubmitButton instanceof HTMLElement) {
             }),
             cache: "no-store"
         });
-            }),
-        })
+        const result = await response.json();
+        if (!response.ok) {showreviewnotification("error", "Review Submission Failed", result.message || "Failed to submit review.");
+            throw new Error(result.message || "Failed to submit review.");
+            
+        }
+        showreviewnotification("success", "Review Submitted", result.message || "Your review has been submitted successfully!");
+
+
         showreviewnotification("success", "Review Submitted", "Your review has been submitted successfully!");
     });
 }

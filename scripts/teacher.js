@@ -49,21 +49,32 @@ async function addTeacher(teacherData, container = document.getElementById("teac
         throw new Error("The teacher profile container was not found.");
     }
 
+    const teacherId = teacherData?.id;
+    const hasValidTeacherId = typeof teacherId === "string"
+        ? teacherId.trim() !== ""
+        : Number.isInteger(teacherId);
+
     if (
         !teacherData
         || typeof teacherData.name !== "string"
+        || !hasValidTeacherId
         || !Number.isInteger(teacherData.subject)
         || typeof teacherData.description !== "string"
         || !teacherData.ratings
         || typeof teacherData.ratings !== "object"
     ) {
-        throw new TypeError("Teacher data must include a name, subject, description, and ratings.");
+        throw new TypeError("Teacher data must include an ID, name, subject, description, and ratings.");
     }
-    const teacherid = URLSearchParams.get("teacher");
-    
 
     const profile = document.createElement("article");
     profile.className = "teacher-profile";
+    profile.dataset.teacherId = String(teacherId);
+
+    const hiddenId = document.createElement("span");
+    hiddenId.className = "teacher-id";
+    hiddenId.hidden = true;
+    hiddenId.dataset.teacherId = String(teacherId);
+    hiddenId.textContent = String(teacherId);
 
     const heading = document.createElement("div");
     heading.className = "teacher-profile-heading";
@@ -91,7 +102,7 @@ async function addTeacher(teacherData, container = document.getElementById("teac
 
     introduction.append(name, subject, description);
     heading.append(introduction);
-    profile.append(heading);
+    profile.append(hiddenId, heading);
 
     const ratings = document.createElement("div");
     ratings.className = "teacher-profile-ratings";
