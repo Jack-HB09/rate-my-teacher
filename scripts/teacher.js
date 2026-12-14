@@ -59,6 +59,8 @@ async function addTeacher(teacherData, container = document.getElementById("teac
     ) {
         throw new TypeError("Teacher data must include a name, subject, description, and ratings.");
     }
+    const teacherid = URLSearchParams.get("teacher");
+    
 
     const profile = document.createElement("article");
     profile.className = "teacher-profile";
@@ -83,7 +85,6 @@ async function addTeacher(teacherData, container = document.getElementById("teac
         console.error("Unable to load the teacher subject.", error);
         subject.textContent = "Unknown subject";
     }
-
     const description = document.createElement("p");
     description.className = "teacher-profile-description";
     description.textContent = teacherData.description;

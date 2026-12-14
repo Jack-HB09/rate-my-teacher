@@ -51,14 +51,7 @@
 
         <section class="reviews">
             <div class = "review-card">
-                <!-- Header row: Teacher Name + Date/Subject Container -->
-                <h2 class="reviewed-teacher filterable">Regan Smith</h2>
-
-                <div class="review-meta">
-                    <p class="updated-on">Updated on:<br>27-07-27</p>
-                    <h2 class="reviewed-subject filterable">computer science</h2>
-                </div>
-
+                    
                 <!-- Review Text Content -->
                 <h1 class="review-header">Review title</h1>
                 <p class="review">
@@ -92,7 +85,7 @@
                             <p class="review-rating-label">Engagement</p>
                             <div class="review-rating-stars editable ">★★★★★</div>
                         </div>
-                    </section>
+                    </section><p class="updated-on">Updated on:<br>27-07-27</p>
                 </div><p class="close-review"></p>
             </div>
             
@@ -103,13 +96,13 @@
                 <!-- Hidden / System Fields -->
 
                 <div class="form-group">
-                    <label for="reviewTitle">Review Title</label>
-                    <input type="text" id="reviewTitle" name="reviewTitle" placeholder="Excellent teacher!" required>
+                    <label for="review-title">Review Title</label>
+                    <input type="text" id="review-title" name="reviewTitle" placeholder="Excellent teacher!" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="reviewText">Review Comments</label>
-                    <textarea id="reviewText" name="reviewText" rows="4"
+                    <label for="review-text">Review Comments</label>
+                    <textarea id="review-text" name="reviewText" rows="4"
                         placeholder="John explains difficult topics clearly..." required></textarea>
                 </div>
 
@@ -117,33 +110,33 @@
                 <div class="review-ratings-wrapper">
                     <section class="review-rating">
                         <div class="rating">
-                            <p class="review-rating-label">Subject Knowledge</p>
+                            <p class="review-rating-label" id="subjectKnowledge">Subject Knowledge</p>
                             <div class="review-rating-stars editable">★★★★★</div>
                         </div>
 
                         <div class="rating">
-                            <p class="review-rating-label">Communication</p>
+                            <p class="review-rating-label" id="communication">Communication</p>
                             <div class="review-rating-stars editable">★★★★★</div>
                         </div>
 
                         <div class="rating">
-                            <p class="review-rating-label">Organisation</p>
+                            <p class="review-rating-label" id="organisation">Organisation</p>
                             <div class="review-rating-stars editable">★★★★★</div>
                         </div>
 
                         <div class="rating">
-                            <p class="review-rating-label">Supportiveness</p>
+                            <p class="review-rating-label" id="supportiveness">Supportiveness</p>
                             <div class="review-rating-stars editable">★★★★★</div>
                         </div>
 
                         <div class="rating">
-                            <p class="review-rating-label">Engagement</p>
+                            <p class="review-rating-label" id="engagement">Engagement</p>
                             <div class="review-rating-stars editable ">★★★★★</div>
                         </div>
                     </section>
                 </div>
 
-                <button type="submit">Submit Review</button>
+                <button id="review-submit" type="submit">Submit Review</button>
             </form>
         </div>
         </div>

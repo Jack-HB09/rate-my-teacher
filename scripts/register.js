@@ -35,11 +35,18 @@ submitButton.addEventListener("click", async event => {
     event.preventDefault();
 
     // check if all fields are filled
-    if(!username.value.trim() || !email.value.trim() || !password.value || !(isTeacherCheckbox.checked && subjectSelect.value) || !confirmPassword.value) { 
+    if(!username.value.trim() || !email.value.trim() || !password.value || !confirmPassword.value) {
+        if(isTeacherCheckbox.checked && !subjectSelect.value){
+            authMessage.textContent = "Please fill in all fields.";
+            showLoginNotification("error", "Registration Failed", "Please fill in all fields.", 3000);
+        }
+
         if(confirmPassword.value !== password.value){
             authMessage.textContent = "Passwords do not match.";
+            showLoginNotification("error", "Registration Failed", "Passwords do not match.", 3000);
         }else{
             authMessage.textContent = "Please fill in all fields.";
+            showLoginNotification("error", "Registration Failed", "Please fill in all fields.", 3000);
         }
         return;
     }

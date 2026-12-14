@@ -171,3 +171,159 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Form Container - matches .teacher-card width and styling */
+#reviewForm {
+  width: min(920px, calc(100% - 48px));
+  margin: 0 auto 48px;
+  padding: 40px 60px 46px;
+  border-radius: 0 0 48px 48px; /* Complements the top-rounded .teacher-card */
+  background: #aaa9d9;
+  color: #000000;
+  box-sizing: border-box;
+}
+
+/* Form Input Groups */
+#reviewForm .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+}
+
+#reviewForm label {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #000000;
+}
+
+#reviewForm input[type="text"],
+#reviewForm textarea {
+  width: 100%;
+  padding: 14px 20px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #111111;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#reviewForm textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+#reviewForm input[type="text"]::placeholder,
+#reviewForm textarea::placeholder {
+  color: #666666;
+  font-weight: 500;
+}
+
+#reviewForm input[type="text"]:focus,
+#reviewForm textarea:focus {
+  outline: none;
+  border-color: #a60000;
+  box-shadow: 0 4px 12px rgba(166, 0, 0, 0.15);
+}
+
+/* Ratings Section - mirrors .teacher-profile-ratings 6-column staggered layout */
+.review-ratings-wrapper {
+  margin: 36px 0 40px;
+}
+.rating-stars-background{
+    background: #aaa9d9;
+}
+
+.review-rating {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 12px;
+  text-align: center;
+}
+
+.review-rating .rating:nth-child(1) { grid-column: 1 / 3; }
+.review-rating .rating:nth-child(2) { grid-column: 3 / 5; }
+.review-rating .rating:nth-child(3) { grid-column: 5 / 7; }
+.review-rating .rating:nth-child(4) { grid-column: 2 / 4; }
+.review-rating .rating:nth-child(5) { grid-column: 4 / 6; }
+
+.review-rating-label {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+/* Submit Button - styled like .teacher-profile-subject pill + crimson accent */
+#reviewForm button[type="submit"] {
+  display: block;
+  margin: 0 auto;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 999px;
+  background: #a60000;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+#reviewForm button[type="submit"]:hover {
+  background: #800000;
+  transform: translateY(-2px);
+}
+
+#reviewForm button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+/* Responsive Breakpoints - aligned with .teacher-card media queries */
+@media (max-width: 700px) {
+  #reviewForm {
+    width: calc(100% - 32px);
+    padding: 28px 24px 36px;
+    border-radius: 0 0 36px 36px;
+  }
+
+  #reviewForm label,
+  .review-rating-label {
+    font-size: 16px;
+  }
+
+  #reviewForm input[type="text"],
+  #reviewForm textarea {
+    font-size: 16px;
+    padding: 12px 16px;
+  }
+
+  .review-rating {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 10px;
+  }
+
+  .review-rating .rating:nth-child(n) {
+    grid-column: auto;
+  }
+
+  .review-rating-stars.editable {
+    font-size: clamp(23px, 7vw, 30px);
+    letter-spacing: 1px;
+  }
+
+  #reviewForm button[type="submit"] {
+    width: 100%;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .review-rating {
+    grid-template-columns: 1fr;
+  }
+}

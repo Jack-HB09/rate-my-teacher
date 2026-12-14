@@ -96,6 +96,7 @@ try {
     $pdo->beginTransaction();
 
     $lowerUsername = strtolower(trim($username));
+    $lowerEmail = strtolower(trim($email));
 
     $checkuserStmt = $pdo->prepare("
     SELECT id FROM users 
@@ -105,9 +106,9 @@ try {
 
     $checkuserStmt->execute([
         ':username' => $lowerUsername,
-        ':email' => $lowerUsername
+        ':email' => $lowerEmail
     ]);
-    if (!$checkuserStmt->rowCount()) {
+    if ($checkuserStmt->rowCount()) {
         sendJsonResponse(
             409,
             false,

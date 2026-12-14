@@ -7,6 +7,7 @@ class RatingStars {
         }
 
         this.container = container;
+        container.ratingStarsInstance = this;
         this.value = value;
         this.onChange = typeof onChange === "function" ? onChange : null;
         this.interactive = false;
@@ -19,11 +20,29 @@ class RatingStars {
             return 0;
         }
 
-        return numericValue;
+        return Math.max(0, Math.min(5, numericValue));
     }
 
     getValue() {
         return this.value;
+    }
+
+    getMeasurements() {
+        const background = this.root
+            ? this.root.querySelector(".rating-stars-background")
+            : null;
+        const width = background
+            ? background.getBoundingClientRect().width
+            : 0;
+        const height = background
+            ? background.getBoundingClientRect().height
+            : 0;
+
+        return {
+            width,
+            height,
+            value: this.normalise(this.value)
+        };
     }
 
     setValue(value) {
@@ -68,26 +87,40 @@ class RatingStars {
         const maskBackground = document.createElementNS(namespace, "rect");
         maskBackground.setAttribute("width", "300");
         maskBackground.setAttribute("height", "50");
-        maskBackground.setAttribute("fill", "white");
+        maskBackground.setAttribute("fill", "black");
         mask.append(maskBackground);
 
         for (let index = 0; index < 5; index += 1) {
             const star = document.createElementNS(namespace, "use");
             star.setAttribute("href", `#${pathId}`);
             star.setAttribute("transform", `translate(${index * 60} 0)`);
-            star.setAttribute("fill", "black");
+            star.setAttribute("fill", "white");
             mask.append(star);
         }
 
         definitions.append(path, mask);
         svg.append(definitions);
 
-        const shape = document.createElementNS(namespace, "rect");
-        shape.setAttribute("width", "300");
-        shape.setAttribute("height", "50");
-        shape.setAttribute("fill", "rgb(168, 169, 218)");
-        shape.setAttribute("mask", `url(#${maskId})`);
-        svg.append(shape);
+        const fillShape = document.createElementNS(namespace, "rect");
+        fillShape.classList.add("rating-stars-fill");
+        fillShape.setAttribute("width", `${(this.normalise(this.value) / 5) * 300}`);
+        fillShape.setAttribute("height", "50");
+        fillShape.setAttribute("fill", "#ffcc23");
+        fillShape.setAttribute("mask", `url(#${maskId})`);
+        svg.append(fillShape);
+
+        for (let index = 0; index < 5; index += 1) {
+            const outline = document.createElementNS(namespace, "use");
+            outline.classList.add("rating-stars-outline");
+            outline.setAttribute("href", `#${pathId}`);
+            outline.setAttribute("transform", `translate(${index * 60} 0)`);
+            outline.setAttribute("fill", "none");
+            outline.setAttribute("stroke", "#fff");
+            outline.setAttribute("stroke-width", "1");
+            outline.setAttribute("stroke-linejoin", "round");
+            svg.append(outline);
+        }
+
         return svg;
     }
 
@@ -97,12 +130,9 @@ class RatingStars {
 
         const background = document.createElement("div");
         background.className = "rating-stars-background";
-        const colour = document.createElement("div");
-        colour.className = "rating-stars-colour";
-        colour.style.width = `${(this.value)/5 * 100}%`;
         const svg = this.createSvg();
         svg.classList.add("rating-stars-shape");
-        root.append(background, colour, svg);
+        root.append(background, svg);
 
         this.root = root;
         this.container.replaceChildren(root);
@@ -157,8 +187,10 @@ class RatingStars {
             return;
         }
 
-        const fill = this.root.querySelector(".rating-stars-colour");
-        fill.style.width = `${this.value / 5 * 100}%`;
+        const fillShape = this.root.querySelector(".rating-stars-fill");
+        if (fillShape) {
+            fillShape.setAttribute("width", `${(this.normalise(this.value) / 5) * 300}`);
+        }
 
         if (this.interactive) {
             this.root.setAttribute("aria-valuenow", String(this.value));
@@ -181,6 +213,42 @@ function inputreview(container, initialValue = 1, onChange = null) {
 
 window.RatingStars = RatingStars;
 window.inputreview = inputreview;
+
+function showreviewnotification(type, title, content, duration = 4000) {
+    const messageContainer = document.getElementById("message");
+    new MessageNotification(
+        messageContainer,
+        type,
+        title,
+        content,
+        duration
+    );
+}
+
+function getRatingMeasurements(container) {
+    if (!(container instanceof HTMLElement)) {
+        throw new TypeError("A rating container element is required.");
+    }
+
+    return container.ratingStarsInstance
+        ? container.ratingStarsInstance.getMeasurements()
+        : {
+            width: 0,
+            height: 0,
+            value: Number(container.dataset.rating) || 0
+        };
+}
+
+function getAllRatingMeasurements(root = document) {
+    return Array.from(root.querySelectorAll(".review-rating-stars"))
+        .map(container => ({
+            element: container,
+            ...getRatingMeasurements(container)
+        }));
+}
+
+window.getRatingMeasurements = getRatingMeasurements;
+window.getAllRatingMeasurements = getAllRatingMeasurements;
 
 document.querySelectorAll(".review-rating-stars").forEach(starsElement => {
     if (starsElement.dataset.ratingReady === "true") {
@@ -247,7 +315,8 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
         const ratingsHTML = ratingCategories.map(([key, label]) => `
                 <div class="rating">
                     <p class="review-rating-label">${escapeHtml(label)}</p>
-                    <div class="review-rating-stars${editableRatings.includes(key) ? " editable" : ""}" data-rating="${Number(ratings[key]) || 0}"></div>
+                    <div class="review-rating-stars-background">
+                    <div class="review-rating-stars${editableRatings.includes(key) ? " editable" : ""}" data-rating="${Number(ratings[key]) || 0}"></div></div>
                 </div>
             `).join("");
 
@@ -282,4 +351,69 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
         console.error("Error while adding review:", err);
         return null;
     }
+}
+
+
+const reviewform = document.getElementById("review-form");
+const reviewSubmitButton = document.getElementById("review-submit");
+
+function getReviewContent(reviewElement) {
+    if (!(reviewElement instanceof HTMLElement)) {
+        return null;
+    }
+
+    const Title = reviewElement.querySelector("#review-title").value.trim();
+    const Text = reviewElement.querySelector("#review-text").value.trim();
+    const ratingKeys = [
+        "subjectknowledge",
+        "communication",
+        "organisation",
+        "supportiveness",
+        "engagement"
+    ];
+    const Ratings = {};
+
+    reviewElement.querySelectorAll(".review-rating-stars").forEach((ratingElement, index) => {
+        const widget = ratingElement.querySelector(".rating-stars-widget");
+        const background = widget
+            ? widget.querySelector(".rating-stars-background")
+            : null;
+        const width = background
+            ? background.getBoundingClientRect().width
+            : 0;
+        const value = ratingElement.ratingStarsInstance
+            ? ratingElement.ratingStarsInstance.getValue()
+            : Number(ratingElement.dataset.rating);
+        if (width >= 0 && ratingKeys[index] !== undefined) {
+            Ratings[ratingKeys[index]] = Number.isFinite(Number(value))
+                ? Math.max(0, Math.min(5, Number(value)))
+                : 0;
+        }
+    });
+
+    return { Title, Text, Ratings };
+}
+
+if (reviewSubmitButton instanceof HTMLElement) {
+    reviewSubmitButton.addEventListener("click", async event => {
+        event.preventDefault();
+        const reviewContent = getReviewContent(reviewform);
+        const response = await fetch("scripts/php/submit_review.php", {
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: reviewContent.Title,
+                text: reviewContent.Text,
+                ratings: reviewContent.Ratings,
+                teacherid: URLSearchParams.get("teacher")
+            }),
+            cache: "no-store"
+        });
+            }),
+        })
+        showreviewnotification("success", "Review Submitted", "Your review has been submitted successfully!");
+    });
 }
