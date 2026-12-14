@@ -321,7 +321,7 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
             `).join("");
 
         reviewElement.innerHTML = `
-    <a class="reviewed-teacher filterable" href="teachers.html?teacher=${teacherIdValue}">${escapeHtml(teacher)}</a>
+    <a class="reviewed-teacher filterable" href="teacher.html?teacher=${teacherIdValue}">${escapeHtml(teacher)}</a>
     <div class="review-meta">
         <p class="updated-on">Updated on: ${escapeHtml(date)}</p>
         <h2 class="reviewed-subject filterable">${escapeHtml(subject)}</h2>

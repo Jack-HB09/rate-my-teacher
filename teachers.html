@@ -12,19 +12,19 @@
     <link rel="stylesheet" href="style/rating.css">
     <link rel="stylesheet" href="style/teacher.css">
     <script src="scripts/ratings.js" defer></script>
-    <script src="scripts/teacher.js" defer></script>
-    <title>Teacher | RateMyTeacher</title>
+    <script src="scripts/showteachers.js" defer></script>
+    <title>Teachers | RateMyTeacher</title>
 </head>
 
 <body>
     <div id="message"></div>
     <header>
-        <a class="site-name" href="#top">RateMyTeacher</a>
+        <a class="site-name" href="index.html">RateMyTeacher</a>
         <div class="utility-container">
             <form class="search-form" role="search">
                 <img src="sources/search.svg" alt="" aria-hidden="true">
-                <label class="sr-only" for="teacher-search">Search reviews</label>
-                <input id="teacher-search" type="search" placeholder="Search reviews or subjects">
+                <label class="sr-only" for="teacher-search">Search teachers</label>
+                <input id="teacher-search" type="search" placeholder="Search teachers or subjects">
                 <button type="submit">Search</button>
             </form>
             <div class="account-container">
@@ -41,105 +41,18 @@
     </header>
     <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
     <nav class="page-nav" aria-label="Main navigation">
-        <a href="#top">Home</a>
-        <a href="#featured">Find a teacher</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#about">About</a>
+        <a href="index.html">Home</a>
+        <a href="teachers.html">Find a teacher</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="about.html">About</a>
     </nav>
     <main>
-        <section class="teacher-card" id="teacher-card" aria-label="Teacher profile"></section>
-
-        <section class="reviews">
-            <div class = "review-card">
-                    
-                <!-- Review Text Content -->
-                <h1 class="review-header">Review title</h1>
-                <p class="review">
-                    lorem ipsum dolor sit amet consectetur adipiscing elit consequat atque omnis et
-                </p>
-
-                <!-- Ratings Block -->
-                <div class="review-ratings-wrapper">
-                    <section class="review-rating">
-                        <div class="rating">
-                            <p class="review-rating-label">Subject Knowledge</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label">Communication</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label">Organisation</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label">Supportiveness</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label">Engagement</p>
-                            <div class="review-rating-stars editable ">★★★★★</div>
-                        </div>
-                    </section><p class="updated-on">Updated on:<br>27-07-27</p>
-                </div><p class="close-review"></p>
-            </div>
-            
+        <div id="message"></div>
+        <section class="teachers-section" aria-labelledby="teachers-heading">
+            <h1 id="teachers-heading">Find a teacher</h1>
+            <div class="teachers-list" id="teachers-list"></div>
+            <p class="no-results" id="no-results" hidden>No teachers match your search.</p>
         </section>
-
-        <div id="review-form">
-            <form id="reviewForm">
-                <!-- Hidden / System Fields -->
-
-                <div class="form-group">
-                    <label for="review-title">Review Title</label>
-                    <input type="text" id="review-title" name="reviewTitle" placeholder="Excellent teacher!" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="review-text">Review Comments</label>
-                    <textarea id="review-text" name="reviewText" rows="4"
-                        placeholder="John explains difficult topics clearly..." required></textarea>
-                </div>
-
-                <!-- Ratings Object -->
-                <div class="review-ratings-wrapper">
-                    <section class="review-rating">
-                        <div class="rating">
-                            <p class="review-rating-label" id="subjectKnowledge">Subject Knowledge</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label" id="communication">Communication</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label" id="organisation">Organisation</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label" id="supportiveness">Supportiveness</p>
-                            <div class="review-rating-stars editable">★★★★★</div>
-                        </div>
-
-                        <div class="rating">
-                            <p class="review-rating-label" id="engagement">Engagement</p>
-                            <div class="review-rating-stars editable ">★★★★★</div>
-                        </div>
-                    </section>
-                </div>
-
-                <button id="review-submit" type="submit">Submit Review</button>
-            </form>
-        </div>
-        </div>
 
     </main>
     <footer>

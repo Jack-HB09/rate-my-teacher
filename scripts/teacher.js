@@ -1,19 +1,39 @@
-const teachers = [
-    {
-        id: "1",
-        name: "Regan Smith",
-        subject: 9,
-        description: "A supportive teacher who makes lessons clear, engaging, and useful.",
-        ratings: {
-            subjectKnowledge: 3.76,
-            communication: 5,
-            organisation: 5,
-            supportiveness: 5,
-            engagement: 0
-        }
+async function loadTeachers(limit = 10, offset = 0) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        throw new RangeError("Teacher limit must be between 1 and 100.");
     }
-];
+    if (!Number.isInteger(offset) || offset < 0) {
+        throw new RangeError("Teacher offset cannot be negative.");
+    }
 
+    const teacherId = new URLSearchParams(window.location.search).get("teacher");
+    const parameters = new URLSearchParams({ limit: "100", offset: "0" });
+    if (teacherId !== null) {
+        parameters.set("teacher_id", teacherId);
+    }
+
+    const response = await fetch(`scripts/php/get_teachers.php?${parameters}`, {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+    });
+    const result = await response.json();
+
+    if (
+        !response.ok
+        || !result.message
+        || result.message.success !== true
+        || !result.data
+        || !Array.isArray(result.data.teachers)
+    ) {
+        throw new Error(
+            result.message?.body
+            || `Unable to load teachers: ${response.status}`
+        );
+    }
+
+    return result.data.teachers;
+}
 const teacherRatingCategories = [
     ["subjectKnowledge", "Subject Knowledge"],
     ["communication", "Communication"],
@@ -49,21 +69,19 @@ async function addTeacher(teacherData, container = document.getElementById("teac
         throw new Error("The teacher profile container was not found.");
     }
 
-    const teacherId = teacherData?.id;
-    const hasValidTeacherId = typeof teacherId === "string"
-        ? teacherId.trim() !== ""
-        : Number.isInteger(teacherId);
+    const teacherId = teacherData?.teacher_id;
+    const teacherName = teacherData?.username;
+    const subjectId = teacherData?.subject;
+    const averageRating = Number(teacherData?.average_rating) || 0;
+    const hasValidTeacherId = Number.isInteger(Number(teacherId));
 
     if (
         !teacherData
-        || typeof teacherData.name !== "string"
+        || typeof teacherName !== "string"
         || !hasValidTeacherId
-        || !Number.isInteger(teacherData.subject)
-        || typeof teacherData.description !== "string"
-        || !teacherData.ratings
-        || typeof teacherData.ratings !== "object"
+        || !Number.isInteger(Number(subjectId))
     ) {
-        throw new TypeError("Teacher data must include an ID, name, subject, description, and ratings.");
+        throw new TypeError("Teacher data must include an ID, name, and subject.");
     }
 
     const profile = document.createElement("article");
@@ -83,24 +101,24 @@ async function addTeacher(teacherData, container = document.getElementById("teac
     const introduction = document.createElement("div");
     introduction.className = "teacher-profile-introduction";
 
-    const name = document.createElement("h1");
-    name.className = "teacher-profile-name";
-    name.textContent = teacherData.name;
+    const nameElement = document.createElement("h1");
+    nameElement.className = "teacher-profile-name";
+    nameElement.textContent = teacherName;
 
-    const subject = document.createElement("p");
-    subject.className = "teacher-profile-subject";
+    const subjectElement = document.createElement("p");
+    subjectElement.className = "teacher-profile-subject";
     try {
         const subjects = await loadSubjects();
-        subject.textContent = getSubjectName(teacherData.subject, subjects);
+        subjectElement.textContent = getSubjectName(subjectId, subjects);
     } catch (error) {
         console.error("Unable to load the teacher subject.", error);
-        subject.textContent = "Unknown subject";
+        subjectElement.textContent = "Unknown subject";
     }
     const description = document.createElement("p");
     description.className = "teacher-profile-description";
-    description.textContent = teacherData.description;
+    description.textContent = `${averageRating.toFixed(1)} out of 5 average rating`;
 
-    introduction.append(name, subject, description);
+    introduction.append(nameElement, subjectElement, description);
     heading.append(introduction);
     profile.append(hiddenId, heading);
 
@@ -109,10 +127,7 @@ async function addTeacher(teacherData, container = document.getElementById("teac
     ratings.setAttribute("aria-label", "Teacher ratings");
 
     teacherRatingCategories.forEach(([key, label]) => {
-        const numericRating = Number(teacherData.ratings[key] ?? 0);
-        const score = Number.isFinite(numericRating)
-            ? numericRating
-            : 0;
+        const score = Number.isFinite(averageRating) ? averageRating : 0;
         const rating = document.createElement("div");
         rating.className = "teacher-profile-rating";
 
@@ -130,20 +145,36 @@ async function addTeacher(teacherData, container = document.getElementById("teac
 
     profile.append(ratings);
     container.replaceChildren(profile);
-    document.title = `${teacherData.name} | RateMyTeacher`;
+    document.title = `${teacherName} | RateMyTeacher`;
 }
 
-const selectedTeacherId = new URLSearchParams(window.location.search).get("teacher") || "1";
-const selectedTeacher = teachers.find(teacher => teacher.id === selectedTeacherId);
-const teacherCard = document.getElementById("teacher-card");
+async function initialiseTeacherPage() {
+    const selectedTeacherId = new URLSearchParams(window.location.search).get("teacher");
+    const teacherCard = document.getElementById("teacher-card");
 
-if (selectedTeacher) {
-    addTeacher(selectedTeacher, teacherCard);
-} else if (teacherCard instanceof HTMLElement) {
-    const message = document.createElement("p");
-    message.className = "teacher-profile-message";
-    message.textContent = "Teacher details could not be found.";
-    teacherCard.append(message);
-} else {
-    throw new Error("The teacher profile container was not found.");
+    if (!(teacherCard instanceof HTMLElement)) {
+        throw new Error("The teacher profile container was not found.");
+    }
+
+    if (!selectedTeacherId) {
+        teacherCard.textContent = "A teacher ID is required.";
+        return;
+    }
+
+    try {
+        const teachers = await loadTeachers();
+        const selectedTeacher = teachers.find(
+            teacher => String(teacher.teacher_id) === String(selectedTeacherId)
+        );
+        if (selectedTeacher) {
+            await addTeacher(selectedTeacher, teacherCard);
+        } else {
+            teacherCard.textContent = "Teacher details could not be found.";
+        }
+    } catch (error) {
+        console.error("Unable to load the teacher.", error);
+        teacherCard.textContent = "Unable to load teacher details.";
+    }
 }
+
+initialiseTeacherPage();
