@@ -21,6 +21,14 @@ if (!is_object($request)) {
     sendJsonResponse(400, false, 'The request body must be a JSON object.');
 }
 
+if (!startAuthSession()) {
+    sendJsonResponse(500, false, 'Unable to start a secure session.');
+}
+
+if (!validateCsrfToken()) {
+    sendJsonResponse(403, false, 'A valid CSRF token is required.');
+}
+
 $username = $request->username ?? null;
 $email = $request->email ?? null;
 $password = $request->password ?? null;
@@ -168,10 +176,16 @@ try {
         );
     }
 
+    $csrfToken = getCsrfToken();
+    if ($csrfToken === null) {
+        sendJsonResponse(500, false, 'Unable to create a secure form token.');
+    }
+
     sendJsonResponse(
         200,
         true,
-        'Registration successful. You can now log in.'
+        'Registration successful. You can now log in.',
+        ['csrf_token' => $csrfToken]
     );
 
 } catch (PDOException $e) {

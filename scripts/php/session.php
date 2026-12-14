@@ -79,28 +79,9 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 
-$csrfToken = null;
-
-if (is_array($user)) {
-    $csrfToken = $_SESSION['csrf_token'] ?? null;
-
-    if (
-        !is_string($csrfToken)
-        || preg_match('/^[a-f0-9]{64}$/D', $csrfToken) !== 1
-    ) {
-        try {
-            $csrfToken = bin2hex(random_bytes(32));
-            $_SESSION['csrf_token'] = $csrfToken;
-
-        } catch (Throwable $error) {
-            error_log(
-                '[Account Status] CSRF generation error: '
-                . $error->getMessage()
-            );
-
-            sendJsonResponse(500, false, 'Unable to load account status.');
-        }
-    }
+$csrfToken = getCsrfToken();
+if ($csrfToken === null) {
+    sendJsonResponse(500, false, 'Unable to create a secure form token.');
 }
 
 sendJsonResponse(200, true, 'Account status loaded.', [

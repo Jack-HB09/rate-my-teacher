@@ -8,6 +8,8 @@ const messageContainer = document.getElementById("message");
 const isTeacherCheckbox = document.getElementById("isteacher");
 const subjectSelect = document.getElementById("register-subject");
 const authMessage = document.getElementById("register-errors");
+let csrfToken = null;
+let authStateUpdated = false;
 
 async function readJsonResponse(response) {
     if(response.status === 409) {
@@ -31,6 +33,25 @@ function showLoginNotification(type, title, content, duration = 4000) {
     }, messageContainer).show();
 }
 
+async function loadCsrfToken() {
+    const response = await fetch("scripts/php/session.php", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+    });
+    const result = await readJsonResponse(response);
+    if (!response.ok || !result.data || typeof result.data.csrf_token !== "string") {
+        throw new Error("Unable to load a CSRF token.");
+    }
+    csrfToken = result.data.csrf_token;
+}
+
+loadCsrfToken().catch(error => {
+    console.error("Unable to load CSRF token.", error);
+    authMessage.textContent = "Unable to start secure registration.";
+});
+
 submitButton.addEventListener("click", async event => {
     event.preventDefault();
 
@@ -53,11 +74,16 @@ submitButton.addEventListener("click", async event => {
     submitButton.disabled = true;
     
 try {
+        if (!csrfToken) {
+            await loadCsrfToken();
+        }
+
         const response = await fetch("scripts/php/register.php", {
             method: "POST",
             headers: {
                 "Accept": "application/json",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfToken
             },
             body: JSON.stringify({
                 username: username.value.trim(),
@@ -68,7 +94,8 @@ try {
                     : null,
                 password: password.value
             }),
-            cache: "no-store"
+            cache: "no-store",
+            credentials: "same-origin"
         });
         const result = await readJsonResponse(response)
         if (result.authmessage) {

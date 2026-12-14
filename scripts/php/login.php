@@ -15,6 +15,14 @@ if (!is_object($request)) {
     sendJsonResponse(400, false, 'The request body must be a JSON object.');
 }
 
+if (!startAuthSession()) {
+    sendJsonResponse(500, false, 'Unable to start a secure session.');
+}
+
+if (!validateCsrfToken()) {
+    sendJsonResponse(403, false, 'A valid CSRF token is required.');
+}
+
 $user = $request->user ?? null;
 $password = $request->password ?? null;
 if (!is_string($user) || trim($user) === '' || !is_string($password) || $password === '') {
