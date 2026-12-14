@@ -398,28 +398,64 @@ if (reviewSubmitButton instanceof HTMLElement) {
     reviewSubmitButton.addEventListener("click", async event => {
         event.preventDefault();
         const reviewContent = getReviewContent(reviewform);
-        const response = await fetch("scripts/php/submit_review.php", {
-            method: "POST",
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                title: reviewContent.Title,
-                text: reviewContent.Text,
-                ratings: reviewContent.Ratings,
-                teacherid: URLSearchParams.get("teacher")
-            }),
-            cache: "no-store"
-        });
-        const result = await response.json();
-        if (!response.ok) {showreviewnotification("error", "Review Submission Failed", result.message || "Failed to submit review.");
-            throw new Error(result.message || "Failed to submit review.");
-            
+        try {
+            const sessionResponse = await fetch("scripts/php/session.php", {
+                method: "GET",
+                headers: { "Accept": "application/json" },
+                cache: "no-store",
+                credentials: "same-origin"
+            });
+            const sessionResult = await sessionResponse.json();
+            const sessionData = sessionResult.data;
+
+            if (
+                !sessionResponse.ok
+                || !sessionData
+                || sessionData.authenticated !== true
+                || typeof sessionData.csrf_token !== "string"
+            ) {
+                showreviewnotification("error","Not logged in", "you need to be logged into write a review")
+                throw new Error("Sign in before submitting a review.");
+            }
+
+            const profile = document.querySelector(".teacher-profile");
+            const teacherId = profile
+                ? Number(profile.dataset.teacherId)
+                : 0;
+
+            const response = await fetch("scripts/php/submit_review.php", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": sessionData.csrf_token
+                },
+                body: JSON.stringify({
+                    title: reviewContent.Title,
+                    text: reviewContent.Text,
+                    ratings: reviewContent.Ratings,
+                    teacherid: teacherId
+                }),
+                cache: "no-store",
+                credentials: "same-origin"
+            });
+            const result = await response.json();
+            const resultMessage = result.message?.body
+                || "Failed to submit review.";
+
+            if (!response.ok || result.message?.success !== true) {
+                showreviewnotification("error", "Review Submission Failed", resultMessage);
+                throw new Error(resultMessage);
+            }
+
+            console.log(result.data);
+            showreviewnotification("success", "Review Submitted", resultMessage);
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "Unable to submit the review.";
+            showreviewnotification("error", "Review Submission Failed", message);
+            console.error("Unable to submit review.", error);
         }
-        showreviewnotification("success", "Review Submitted", result.message || "Your review has been submitted successfully!");
-
-
-        showreviewnotification("success", "Review Submitted", "Your review has been submitted successfully!");
     });
 }
