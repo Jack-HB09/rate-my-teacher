@@ -12,48 +12,68 @@ if (
     throw new Error("The account status controls were not found.");
 }
 
-async function checkLoginStatus() {
-    try {
-        const response = await fetch("scripts/php/session.php", {
-            method: "GET",
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/json"
-            },
-            cache: "no-store",
-            credentials: "same-origin"
-        });
-        const result = await response.json();
-        const message = result && result.message;
-        const data = result && result.data;
+let loginStatusPromise = false;
+let loginStatusRequest = null;
 
-        if (
-            !response.ok
-            || !message
-            || message.success !== true
-            || !data
-            || typeof data.authenticated !== "boolean"
-        ) {
-            throw new Error(
-                message && typeof message.body === "string"
-                    ? message.body
-                    : `Account status request failed: ${response.status}`
-            );
-        }
-
-        if (data.authenticated && typeof data.email !== "string") {
-            throw new TypeError("The account status response did not include the signed-in email.");
-        }
-
-        accountLinks.hidden = data.authenticated;
-        accountInfo.hidden = !data.authenticated;
-        usernameElement.textContent = data.authenticated ? data.username : "";
-        accountStatus.hidden = true;
-    } catch (error) {
-        console.error("Unable to check login status.", error);
-        accountStatus.textContent = "Unable to check sign-in status. Please try again later.";
-        accountStatus.hidden = false;
+function checkLoginStatus() {
+    if (loginStatusPromise) {
+        return loginStatusRequest;
     }
+
+    loginStatusPromise = true;
+    loginStatusRequest = (async () => {
+        try {
+            const response = await fetch("scripts/php/session.php", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                },
+                cache: "no-store",
+                credentials: "same-origin"
+            });
+            const result = await response.json();
+            const message = result && result.message;
+            const data = result && result.data;
+
+            if (
+                !response.ok
+                || !message
+                || message.success !== true
+                || !data
+                || typeof data.authenticated !== "boolean"
+            ) {
+                throw new Error(
+                    message && typeof message.body === "string"
+                        ? message.body
+                        : `Account status request failed: ${response.status}`
+                );
+            }
+
+            if (data.authenticated && typeof data.email !== "string") {
+                throw new TypeError("The account status response did not include the signed-in email.");
+            }
+
+            accountLinks.hidden = data.authenticated;
+            accountInfo.hidden = !data.authenticated;
+            usernameElement.textContent = data.authenticated ? data.username : "";
+            accountStatus.hidden = true;
+            document.documentElement.dataset.loggedIn = String(data.authenticated);
+            return data;
+        } catch (error) {
+            console.error("Unable to check login status.", error);
+            accountStatus.textContent = "Unable to check sign-in status. Please try again later.";
+            accountStatus.hidden = false;
+            document.documentElement.dataset.loggedIn = "false";
+            return null;
+        } finally {
+            loginStatusPromise = false;
+            loginStatusRequest = null;
+        }
+    })();
+
+    return loginStatusRequest;
 }
 
+window.checkLoginStatus = checkLoginStatus;
 checkLoginStatus();

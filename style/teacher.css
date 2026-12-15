@@ -396,3 +396,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+#reviewForm.hidden{
+    display: none;
+}

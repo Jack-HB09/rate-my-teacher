@@ -178,3 +178,10 @@ async function initialiseTeacherPage() {
 }
 
 initialiseTeacherPage();
+
+const reviewForm = document.getElementById("review-form");
+if (typeof window.checkLoginStatus === "function" && reviewForm instanceof HTMLElement) {
+    window.checkLoginStatus().then(status => {
+        reviewForm.hidden = status?.authenticated !== true;
+    });
+}

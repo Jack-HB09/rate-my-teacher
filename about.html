@@ -3,9 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>About | RateMyTeacher</title>
+    <link rel="stylesheet" href="style/main.css">
+    <script src="scripts/home.js" defer></script>
 </head>
 <body>
-    
+    <header>
+        <a class="site-name" href="index.html">RateMyTeacher</a>
+        <div class="utility-container">
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+    <nav class="page-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="teachers.html">Find a teacher</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="about.html">About</a>
+    </nav>
+    <main>
+        <section class="about">
+            <h1>About RateMyTeacher</h1>
+        </section>
+    </main>
 </body>
 </html>

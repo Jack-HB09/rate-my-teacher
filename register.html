@@ -8,6 +8,7 @@
     <script src="scripts/validation.js" defer></script>
     <script src="scripts/register.js" defer></script>
     <script src="scripts/messages.js"></script>
+    <script src="scripts/home.js" defer></script>
     <link rel="stylesheet" href="style/messages.css">
     <link rel="stylesheet" href="style/auth.css">
     <title>Document</title>
@@ -18,6 +19,16 @@
     <header>
         <a class="site-name" href="index.html">RateMyTeacher</a>
         <div class="utility-container">
+            <div class="account-container">
+                <div id="account-links">
+                    <a href="login.html">Sign in</a>
+                    <a class="sign-up-link" href="register.html">Sign up</a>
+                </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
+                </div>
+            </div>
         </div>
     </header>
     <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
@@ -72,7 +83,6 @@
 
                 </p>
             </form>
-            <p id="account-status" class="account-status" aria-live="polite" hidden></p>
             <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
         </div>
     </main>

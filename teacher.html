@@ -31,9 +31,14 @@
                     <a href="login.html">Sign in</a>
                     <a class="sign-up-link" href="register.html">Sign up</a>
                 </div>
+                <div class="username" id="account-info" hidden>
+                    <span>Signed in as</span>
+                    <p id="username"></p>
+                </div>
             </div>
         </div>
     </header>
+    <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
     <nav class="page-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="teachers.html">Find a teacher</a>
@@ -42,7 +47,7 @@
     </nav>
     <main>
         <section class="teacher-card" id="teacher-card" aria-label="Teacher profile"></section>
-        <div id="review-form">
+        <div id="review-form" hidden>
             <form id="reviewForm">
                 <div class="form-group">
                     <label for="review-title">Review Title</label>
