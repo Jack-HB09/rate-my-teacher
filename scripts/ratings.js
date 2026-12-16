@@ -216,13 +216,12 @@ window.inputreview = inputreview;
 
 function showreviewnotification(type, title, content, duration = 4000) {
     const messageContainer = document.getElementById("message");
-    new MessageNotification(
-        messageContainer,
+    new MessageNotification({
         type,
         title,
         content,
         duration
-    );
+    }, messageContainer).show()
 }
 
 function getRatingMeasurements(container) {
@@ -268,7 +267,7 @@ document.querySelectorAll(".review-rating-stars").forEach(starsElement => {
     }
 });
 
-function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
+export function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
     try {
         const reviewContainer = container instanceof HTMLElement
             ? container
@@ -283,7 +282,6 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
         if (
             !teacher
             || !date
-            || !subject
             || !reviewtitle
             || !reviewtext
             || !ratings
@@ -324,7 +322,6 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
     <a class="reviewed-teacher filterable" href="teacher.html?teacher=${teacherIdValue}">${escapeHtml(teacher)}</a>
     <div class="review-meta">
         <p class="updated-on">Updated on: ${escapeHtml(date)}</p>
-        <h2 class="reviewed-subject filterable">${escapeHtml(subject)}</h2>
     </div>
     <h1 class="review-header">${escapeHtml(reviewtitle)}</h1>
     <p class="review">${escapeHtml(reviewtext)}</p>
@@ -442,9 +439,7 @@ if (reviewSubmitButton instanceof HTMLElement) {
             const result = await response.json();
             const resultMessage = result.message?.body
                 || "Failed to submit review.";
-
             if (!response.ok || result.message?.success !== true) {
-                showreviewnotification("error", "Review Submission Failed", resultMessage);
                 throw new Error(resultMessage);
             }
 

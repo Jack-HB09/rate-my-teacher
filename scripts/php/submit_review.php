@@ -120,21 +120,22 @@ try {
              SELECT AVG(ratings.value)
              FROM ratings
              INNER JOIN reviews ON reviews.review_id = ratings.review_id
-             WHERE reviews.teacher_id = :teacher_id
+             WHERE reviews.teacher_id = :subquery_teacher_id
          )
-         WHERE teacher_id = :teacher_id'
+         WHERE teacher_id = :update_teacher_id'
     );
-    $averageStatement->execute(['teacher_id' => $teacherId]);
+    $averageStatement->execute([
+        'subquery_teacher_id' => $teacherId,
+        'update_teacher_id' => $teacherId,
+    ]);
 
     $pdo->commit();
-
     sendJsonResponse(201, true, 'Review submitted successfully.', [
-        'review_id' => $reviewId,
-    ]);
-} catch (PDOException $error) {
+        'review_id' => $reviewId,]);
+}catch (PDOException $error) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     error_log('Unable to submit review: ' . $error->getMessage());
-    sendJsonResponse(500, false, 'Unable to submit the review right now.');
+    sendJsonResponse(500, false, $error->getMessage());
 }
