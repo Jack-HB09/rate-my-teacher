@@ -177,11 +177,12 @@ async function initialiseTeacherPage() {
     }
 }
 
-initialiseTeacherPage();
+window.teacherPageReady = (async () => {
+    await initialiseTeacherPage();
 
-const reviewForm = document.getElementById("review-form");
-if (typeof window.checkLoginStatus === "function" && reviewForm instanceof HTMLElement) {
-    window.checkLoginStatus().then(status => {
+    const reviewForm = document.getElementById("review-form");
+    if (typeof window.checkLoginStatus === "function" && reviewForm instanceof HTMLElement) {
+        const status = await window.checkLoginStatus();
         reviewForm.hidden = status?.authenticated !== true;
-    });
-}
+    }
+})();

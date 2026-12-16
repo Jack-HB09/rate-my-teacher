@@ -267,7 +267,7 @@ document.querySelectorAll(".review-rating-stars").forEach(starsElement => {
     }
 });
 
-export function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
+function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
     try {
         const reviewContainer = container instanceof HTMLElement
             ? container

@@ -17,65 +17,73 @@ $areaidtoname = array(
   5 => "engagement"
 );
 
-$teacher_id= (int)($_GET['id'] ??0);
+$teacherId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1],
+]);
 
-// get all reviews
+if (!is_int($teacherId)) {
+    sendJsonResponse(400, false, 'A valid teacher ID is required.');
+}
 
-
-
-try{
-    $responce = array();
+try {
     $connection = getDatabaseConnection();
+
+    $teacherStmt = $connection->prepare(
+        'SELECT users.username
+         FROM teachers
+         INNER JOIN users ON users.id = teachers.user_id
+         WHERE teachers.teacher_id = :teacher_id
+         LIMIT 1'
+    );
+    $teacherStmt->execute(['teacher_id' => $teacherId]);
+    $teacherName = $teacherStmt->fetchColumn();
+
+    if (!is_string($teacherName) || $teacherName === '') {
+        sendJsonResponse(404, false, 'Teacher not found.');
+    }
 
     $stmt = $connection->prepare(
         'SELECT * FROM reviews WHERE teacher_id = :teacher_id'
     );
-    $stmt->execute(['teacher_id' => $teacher_id]);
-    $reviewmap = array();
+    $stmt->execute(['teacher_id' => $teacherId]);
+
+    $reviewMap = [];
+
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $review) {
-        $singuarreview = array();
-        $updatedDate = $review['updated_on'];
-        $singuarreview['updated on'] = $updatedDate;
-        $title = $review['title'];
-        $singuarreview['title'] = $reviewId;
-        $text = $review['review'];
-        $singuarreview['text'] = $reviewId;
-
-        // get ratings for review
-        $ratingsarray = array();
-        $ratingsstmt = $connection->prepare("select rating_area, value from ratings where review_id = :reviewId");
-        $ratingsstmt->execute(["reviewId" => $reviewId]);
-        foreach ($ratingsstmt->fetchAll(PDO::FETCH_ASSOC) as $rating) {
-            $ratingsarray[$areaidtoname[$rating["rating_area"]]] = (int)$rating["value"];
-        }
-        $reviewMap[""] = $singuarreview;
-
-        $teacherStmt = $connection->prepare(
-    'SELECT users.username
-     FROM teachers
-     INNER JOIN users ON users.id = teachers.user_id
-     WHERE teachers.teacher_id = :teacher_id
-     LIMIT 1'
-);
-
-$teacherStmt->execute(['teacher_id' => $teacher_id]);
-
-$teacherName = $teacherStmt->fetchColumn();
-$teacherName = is_string($teacherName) ? $teacherName : null;
-
-        $singuarreview['teachername'] = $teacherName;
-
         $reviewId = (int) $review['review_id'];
-        $reviewMap[$reviewid] = $singuarreview;
+        $ratingsArray = [];
+
+        $ratingsStmt = $connection->prepare(
+            'SELECT rating_area, value
+             FROM ratings
+             WHERE review_id = :review_id'
+        );
+        $ratingsStmt->execute(['review_id' => $reviewId]);
+
+        foreach ($ratingsStmt->fetchAll(PDO::FETCH_ASSOC) as $rating) {
+            $area = (int) $rating['rating_area'];
+            if (isset($areaidtoname[$area])) {
+                $ratingsArray[$areaidtoname[$area]] = (int) $rating['value'];
+            }
+        }
+
+        $reviewMap[] = [
+            'review_id' => $reviewId,
+            'teacher_id' => $teacherId,
+            'teachername' => $teacherName,
+            'updated_on' => $review['updated_on'],
+            'title' => $review['title'],
+            'text' => $review['review'],
+            'ratings' => $ratingsArray,
+        ];
     }
 
-    sendJsonResponse(200, true ,"got all reviews for teacher", $reviewMap);
-
-}catch (PDOException $error) {
-    if (isset($pdo) && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    sendJsonResponse(500, false, $error->getMessage());
+    sendJsonResponse(200, true, 'Got all reviews for the teacher.', [
+        'reviews' => $reviewMap,
+    ]);
+} catch (PDOException $error) {
+    error_log('Unable to load reviews: ' . $error->getMessage());
+    sendJsonResponse(500, false, 'Unable to load reviews.');
 }
 
 // send responce in form:@ (teacher name: any, updated_date: any, reviewtitle: any, reviewtext: any, ratings: map, teacherId?: number)

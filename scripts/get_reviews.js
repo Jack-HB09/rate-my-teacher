@@ -1,18 +1,26 @@
 const review_container = document.getElementById("reviews-container")
-const teacher_id = 
-//import { addreview } from "./ratings"
 
 async function loadreviews(limit=10, offset=0){
-    // get data from reviews
+    await window.teacherPageReady;
 
-    const responce = await fetch("scripts/php/get_reviews.php",{
+    const teacherProfile = document.querySelector(".teacher-profile");
+    if (!(teacherProfile instanceof HTMLElement)) {
+        throw new Error("Teacher profile is not available.");
+    }
+
+    const teacherId = teacherProfile.dataset.teacherId;
+    const response = await fetch(`scripts/php/get_reviews.php?id=${encodeURIComponent(teacherId)}`,{
         method: "GET",
         headers: { "Accept": "application/json" },
-        body: JSON.stringify({teacher_id: document.getElementsByClassName("teacher-profile")[0].dataset.teacherId}),
         cache: "no-store",
     })
-    const result = await readJsonResponse(responce)
+    const result = await response.json()
+    if (!response.ok) {
+        throw new Error(result?.message?.body || "Unable to load reviews.");
+    }
     console.log(result)
 }
 
-loadreviews()
+loadreviews().catch(error => {
+    console.error(error);
+});
