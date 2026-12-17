@@ -267,7 +267,7 @@ document.querySelectorAll(".review-rating-stars").forEach(starsElement => {
     }
 });
 
-function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
+function addreview(teacher, date, reviewtitle, reviewtext, ratings, container = null, teacherId = 1) {
     try {
         const reviewContainer = container instanceof HTMLElement
             ? container
@@ -312,25 +312,26 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
         const teacherIdValue = encodeURIComponent(String(teacherId));
         const ratingsHTML = ratingCategories.map(([key, label]) => `
                 <div class="rating">
-                    <p class="review-rating-label">${escapeHtml(label)}</p>
+                    <div class="review-rating-label">${escapeHtml(label)}</div>
                     <div class="review-rating-stars-background">
-                    <div class="review-rating-stars${editableRatings.includes(key) ? " editable" : ""}" data-rating="${Number(ratings[key]) || 0}"></div></div>
+                        <div class="review-rating-stars${editableRatings.includes(key) ? " editable" : ""}" data-rating="${Number(ratings[key]) || 0}"></div>
+                    </div>
                 </div>
             `).join("");
 
         reviewElement.innerHTML = `
-    <a class="reviewed-teacher filterable" href="teacher.html?teacher=${teacherIdValue}">${escapeHtml(teacher)}</a>
+    <p class="reviewed-teacher filterable">${escapeHtml(teacher)}</p>
     <div class="review-meta">
-        <p class="updated-on">Updated on: ${escapeHtml(date)}</p>
+        <time class="updated-on">Updated on: ${escapeHtml(date)}</time>
     </div>
     <h1 class="review-header">${escapeHtml(reviewtitle)}</h1>
-    <p class="review">${escapeHtml(reviewtext)}</p>
+    <div class="review">${escapeHtml(reviewtext)}</div>
     <div class="review-ratings-wrapper">
         <section class="review-rating">
             ${ratingsHTML}
         </section>
     </div>
-    <p class="close-review"></p>
+    <div class="close-review"></div>
 `;
 
         reviewContainer.appendChild(reviewElement);
@@ -350,6 +351,7 @@ function addreview(teacher, date, subject, reviewtitle, reviewtext, ratings, con
     }
 }
 
+window.addreview = addreview;
 
 const reviewform = document.getElementById("review-form");
 const reviewSubmitButton = document.getElementById("review-submit");

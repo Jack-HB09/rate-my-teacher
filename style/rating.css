@@ -17,9 +17,9 @@
         "review review"
         "ratings ratings";
     column-gap: 32px;
-    width: 100%;
+    width: min(920px, calc(100% - 48px));
     min-height: 260px;
-    margin: 0;
+    margin: 20px auto 36px;
     padding: 24px 28px 32px;
     border-radius: 48px;
     background-color: #AAA9D9;
@@ -30,9 +30,9 @@
 .reviewed-teacher {
     grid-area: teacher;
     margin: 0 0 8px;
-    color: #A60000;
-    font-size: clamp(24px, 3vw, 40px);
-    font-weight: 700;
+    color: #A60000 !important;
+    font-size: clamp(24px, 3vw, 40px) !important;
+    font-weight: 700 !important;
     line-height: 1.05;
 }
 
@@ -135,8 +135,13 @@
 }
 
 .review-rating-stars {
-    width: min(200px, 100%);
+    width: 100%;
     background: white;
+}
+
+.review-rating-stars-background {
+    width: min(200px, 100%);
+    aspect-ratio: 6 / 1;
 }
 
 .rating-stars-widget {

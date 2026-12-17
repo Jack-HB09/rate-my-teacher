@@ -1,0 +1,249 @@
+.admin-page {
+    background: #f6f6f6;
+}
+
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 22px;
+}
+
+.admin-nav a {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-nav a:hover,
+.admin-nav a[aria-current="page"] {
+    text-decoration: underline;
+}
+
+.admin-main {
+    width: min(1120px, calc(100% - 48px));
+    margin: 38px auto 72px;
+}
+
+.admin-heading {
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.admin-heading h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+.admin-heading p:not(.eyebrow) {
+    margin: 0;
+    color: var(--muted);
+}
+
+.admin-status {
+    min-height: 24px;
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+.admin-status[data-error="true"] {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.admin-filters {
+    margin-bottom: 18px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    border: 1px solid #d5d5d5;
+    border-radius: 4px;
+    background: #ffffff;
+}
+
+.admin-filters label {
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-filters input,
+.admin-filters select,
+.admin-role-select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #b7b7b7;
+    border-radius: 3px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+}
+
+.admin-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+}
+
+.admin-filter-actions button,
+.admin-pagination button,
+.admin-user-actions button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    background: var(--red);
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-filter-actions button:hover,
+.admin-pagination button:hover,
+.admin-user-actions button:hover {
+    background: #760000;
+}
+
+.admin-filter-actions .admin-secondary-button {
+    border-color: #555555;
+    background: #555555;
+}
+
+.admin-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #d5d5d5;
+    background: #ffffff;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background: var(--panel);
+    font-size: 13px;
+}
+
+.admin-table td {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.admin-user-table {
+    min-width: 880px;
+}
+
+.admin-log-table {
+    min-width: 780px;
+}
+
+.admin-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.admin-user-actions button {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.admin-user-actions button:disabled,
+.admin-pagination button:disabled {
+    border-color: #999999;
+    background: #999999;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.admin-status-badge {
+    display: inline-flex;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #e5e5e5;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.admin-status-1 {
+    background: #d7eed8;
+    color: #1f5f25;
+}
+
+.admin-status-2 {
+    background: #f1e2bb;
+    color: #715200;
+}
+
+.admin-status-3 {
+    background: #f2d0d0;
+    color: #7a1f1f;
+}
+
+.admin-pagination {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.admin-pagination span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 760px) {
+    .admin-main {
+        width: calc(100% - 24px);
+        margin-top: 24px;
+    }
+
+    .admin-nav {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 16px;
+    }
+
+    .admin-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-heading h1 {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-filter-actions {
+        flex-direction: column;
+    }
+
+    .admin-pagination {
+        flex-wrap: wrap;
+    }
+}

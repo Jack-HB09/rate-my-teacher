@@ -1,6 +1,7 @@
-const review_container = document.getElementById("reviews-container")
+const reviewContainer = document.getElementById("review-container");
+reviewContainer?.classList.add("reviews");
 
-async function loadreviews(limit=10, offset=0){
+async function loadreviews() {
     await window.teacherPageReady;
 
     const teacherProfile = document.querySelector(".teacher-profile");
@@ -18,7 +19,29 @@ async function loadreviews(limit=10, offset=0){
     if (!response.ok) {
         throw new Error(result?.message?.body || "Unable to load reviews.");
     }
-    console.log(result)
+
+    const reviews = result.data?.reviews;
+    if (!Array.isArray(reviews)) {
+        throw new TypeError("The reviews response is invalid.");
+    }
+
+    if (typeof window.addreview !== "function") {
+        throw new Error("The review renderer is not available.");
+    }
+
+    reviewContainer?.replaceChildren();
+
+    reviews.forEach(review => {
+        window.addreview(
+            review.teachername,
+            review.updated_on,
+            review.title,
+            review.text,
+            review.ratings,
+            reviewContainer,
+            Number(review.teacher_id)
+        );
+    });
 }
 
 loadreviews().catch(error => {

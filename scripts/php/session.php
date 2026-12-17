@@ -48,7 +48,7 @@ if (isset($_SESSION['user_id'])) {
             $connection = getDatabaseConnection();
 
             $statement = $connection->prepare(
-                'SELECT id,username, email, account_status
+                'SELECT id, username, email, account_status, role
                  FROM users
                  WHERE id = :id
                  LIMIT 1'
@@ -88,5 +88,6 @@ sendJsonResponse(200, true, 'Account status loaded.', [
     'authenticated' => is_array($user),
     'username' => $user['username'] ?? '',
     'email' => $user['email'] ?? null,
+    'role' => is_array($user) ? (int) $user['role'] : null,
     'csrf_token' => $csrfToken,
 ]);

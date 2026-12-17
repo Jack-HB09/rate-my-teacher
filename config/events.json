@@ -1,0 +1,20 @@
+{
+    "1": {
+        "1": "Login successful",
+        "2": "Login failed",
+        "3": "Logout"
+    },
+    "2": {
+        "1": "Account created",
+        "2": "Account updated"
+    },
+    "3": {
+        "1": "Session started",
+        "2": "Session ended"
+    },
+    "4": {
+        "1": "CSRF validation failed",
+        "2": "Account suspended",
+        "3": "Account banned"
+    }
+}

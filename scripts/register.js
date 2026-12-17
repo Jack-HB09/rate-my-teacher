@@ -125,6 +125,9 @@ try {
         authStateUpdated = true;
         password.value = "";
         showLoginNotification("success", "Registered", "You have been registered successfully.", 3000);
+        setTimeout(() => {
+            window.location = "login.html"
+        }, 3000);
     }catch (error){
         showLoginNotification("error", "Registration Failed", "An error occurred during registration. Please try again.", 3000);
         if(error )

@@ -59,6 +59,21 @@ function checkLoginStatus() {
             usernameElement.textContent = data.authenticated ? data.username : "";
             accountStatus.hidden = true;
             document.documentElement.dataset.loggedIn = String(data.authenticated);
+
+            if (data.authenticated && data.role === 3) {
+                const accountFunctions = accountInfo.querySelector(".account-functions");
+                if (
+                    accountFunctions instanceof HTMLElement
+                    && !accountFunctions.querySelector('a[href="admin/users.html"]')
+                ) {
+                    const adminItem = document.createElement("li");
+                    const adminLink = document.createElement("a");
+                    adminLink.href = "admin/users.html";
+                    adminLink.textContent = "Admin dashboard";
+                    adminItem.append(adminLink);
+                    accountFunctions.prepend(adminItem);
+                }
+            }
             return data;
         } catch (error) {
             console.error("Unable to check login status.", error);

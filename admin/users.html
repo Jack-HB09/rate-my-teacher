@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | RateMyTeacher</title>
+    <link rel="stylesheet" href="../style/main.css">
+    <link rel="stylesheet" href="../style/admin.css">
+    <script src="../scripts/admin-demo-data.js" defer></script>
+    <script src="../scripts/admin-users.js" defer></script>
+</head>
+<body class="admin-page">
+    <header>
+        <a class="site-name" href="../index.html">RateMyTeacher</a>
+        <nav class="admin-nav" aria-label="Administrator navigation">
+            <a href="users.html" aria-current="page">Users</a>
+            <a href="logs.html">Activity logs</a>
+            <a href="../index.html">Return to site</a>
+        </nav>
+    </header>
+
+    <main class="admin-main">
+        <div class="admin-heading">
+            <div>
+                <p class="eyebrow">Administration</p>
+                <h1>Manage users</h1>
+                <p>Review roles and account status for every user.</p>
+            </div>
+        </div>
+
+        <p id="admin-user-status" class="admin-status" role="status" aria-live="polite">
+            Checking administrator access...
+        </p>
+
+        <section id="admin-user-content" hidden aria-labelledby="admin-user-heading">
+            <h2 id="admin-user-heading" class="sr-only">User management table</h2>
+
+            <form id="admin-user-filters" class="admin-filters">
+                <label for="admin-username">Search username
+                    <input id="admin-username" name="username" type="search" maxlength="100">
+                </label>
+                <label for="admin-role-filter">Role
+                    <select id="admin-role-filter" name="role">
+                        <option value="">All roles</option>
+                    </select>
+                </label>
+                <label for="admin-status-filter">Status
+                    <select id="admin-status-filter" name="status">
+                        <option value="">All statuses</option>
+                    </select>
+                </label>
+                <label for="admin-user-page-size">Records per page
+                    <select id="admin-user-page-size" name="page_size">
+                        <option value="25" selected>25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </label>
+                <div class="admin-filter-actions">
+                    <button type="submit">Search</button>
+                    <button id="admin-user-clear" type="button" class="admin-secondary-button">Clear</button>
+                </div>
+            </form>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table admin-user-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Username</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-user-rows"></tbody>
+                </table>
+            </div>
+
+            <nav class="admin-pagination" aria-label="User pages">
+                <button id="admin-user-prev" type="button">Previous</button>
+                <span id="admin-user-page-info"></span>
+                <button id="admin-user-next" type="button">Next</button>
+            </nav>
+        </section>
+    </main>
+</body>
+</html>

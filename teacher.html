@@ -21,12 +21,6 @@
     <header>
         <a class="site-name" href="index.html">RateMyTeacher</a>
         <div class="utility-container">
-            <form class="search-form" role="search">
-                <img src="sources/search.svg" alt="" aria-hidden="true">
-                <label class="sr-only" for="teacher-search">Search teachers</label>
-                <input id="teacher-search" type="search" placeholder="Search teachers or subjects">
-                <button type="submit">Search</button>
-            </form>
             <div class="account-container">
                 <div id="account-links">
                     <a href="login.html">Sign in</a>
@@ -47,11 +41,8 @@
         <a href="about.html">About</a>
     </nav>
     <main>
-        <section class="teacher-card" id="teacher-card" aria-label="Teacher profile"></section>
-
-        <section class="review-container" id="review-container">
-
-        </section>
+        <div class="teacher-review-card is-signed-out">
+            <section class="teacher-card" id="teacher-card" aria-label="Teacher profile"></section>
 
         <div id="review-form" hidden>
             <form id="reviewForm">
@@ -66,23 +57,45 @@
                 </div>
                 <div class="review-ratings-wrapper">
                     <section class="review-rating">
-                        <div class="rating"><p class="review-rating-label" id="subjectKnowledge">Subject Knowledge</p><div class="review-rating-stars editable">★★★★★</div></div>
-                        <div class="rating"><p class="review-rating-label" id="communication">Communication</p><div class="review-rating-stars editable">★★★★★</div></div>
-                        <div class="rating"><p class="review-rating-label" id="organisation">Organisation</p><div class="review-rating-stars editable">★★★★★</div></div>
-                        <div class="rating"><p class="review-rating-label" id="supportiveness">Supportiveness</p><div class="review-rating-stars editable">★★★★★</div></div>
-                        <div class="rating"><p class="review-rating-label" id="engagement">Engagement</p><div class="review-rating-stars editable">★★★★★</div></div>
+                        <div class="rating">
+                            <p class="review-rating-label" id="subjectKnowledge">Subject Knowledge</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+                        <div class="rating">
+                            <p class="review-rating-label" id="communication">Communication</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+                        <div class="rating">
+                            <p class="review-rating-label" id="organisation">Organisation</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+                        <div class="rating">
+                            <p class="review-rating-label" id="supportiveness">Supportiveness</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
+                        <div class="rating">
+                            <p class="review-rating-label" id="engagement">Engagement</p>
+                            <div class="review-rating-stars editable">★★★★★</div>
+                        </div>
                     </section>
                 </div>
                 <button id="review-submit" type="submit">Submit Review</button>
             </form>
         </div>
+        </div>
+
+        <section class="review-container" id="review-container">
+
+        </section>
+
+
     </main>
     <footer>
         <span>RateMyTeacher</span>
         <nav aria-label="Footer navigation">
             <a href="index.html">Home</a>
-            <a href="teachers.html">Find a teacher</a>
             <a href="reviews.html">Reviews</a>
+            <a href="about.html">About</a>
         </nav>
     </footer>
 </body>

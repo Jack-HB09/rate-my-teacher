@@ -38,7 +38,7 @@ function getEventName(PDO $pdo, int $eventId): ?string
 function getUsername(PDO $pdo, int $userId): ?string
 {
     $statement = $pdo->prepare(
-        'SELECT username FROM users WHERE user_id = ? LIMIT 1'
+        'SELECT username FROM users WHERE id = ? LIMIT 1'
     );
     $statement->execute([$userId]);
     $username = $statement->fetchColumn();
@@ -78,7 +78,7 @@ function logEvent(PDO $pdo, int $userId, int $eventId, int $specificEventId): in
         throw new InvalidArgumentException('Event IDs must be positive integers.');
     }
 
-    $statement = $pdo->prepare('SELECT 1 FROM users WHERE user_id = ? LIMIT 1');
+    $statement = $pdo->prepare('SELECT 1 FROM users WHERE id = ? LIMIT 1');
     $statement->execute([$userId]);
     if ($statement->fetchColumn() === false) {
         throw new InvalidArgumentException('The user does not exist.');

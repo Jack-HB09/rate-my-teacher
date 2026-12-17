@@ -181,8 +181,17 @@ window.teacherPageReady = (async () => {
     await initialiseTeacherPage();
 
     const reviewForm = document.getElementById("review-form");
-    if (typeof window.checkLoginStatus === "function" && reviewForm instanceof HTMLElement) {
+    const teacherReviewCard = document.querySelector(".teacher-review-card");
+    if (
+        typeof window.checkLoginStatus === "function"
+        && reviewForm instanceof HTMLElement
+        && teacherReviewCard instanceof HTMLElement
+        && new URLSearchParams(window.location.search).get("teacher")
+    ) {
         const status = await window.checkLoginStatus();
-        reviewForm.hidden = status?.authenticated !== true;
+        const isSignedIn = status?.authenticated === true;
+        reviewForm.hidden = !isSignedIn;
+        teacherReviewCard.classList.toggle("is-signed-in", isSignedIn);
+        teacherReviewCard.classList.toggle("is-signed-out", !isSignedIn);
     }
 })();
