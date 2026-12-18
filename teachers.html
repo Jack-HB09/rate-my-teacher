@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="style/rating.css">
     <link rel="stylesheet" href="style/teacher.css">
     <script src="scripts/ratings.js" defer></script>
-    <script src="scripts/showteachers.js" defer></script>
+
     <title>Teachers | RateMyTeacher</title>
 </head>
 
@@ -42,6 +42,16 @@
     </nav>
     <main>
         <div id="message"></div>
+        <form id="teacher-search-form" class="search-form" role="search">
+            <label id="teacher-search-svg" for="teacher-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                    <path d="M15.5 15.5 21 21"></path>
+                </svg>
+                <span class="sr-only">Search teachers</span>
+            </label>
+            <input id="teacher-search" type="search" placeholder="Search teachers or subjects">
+        </form>
         <section class="teachers-section" aria-labelledby="teachers-heading">
             <h1 id="teachers-heading">Find a teacher</h1>
             <div class="teachers-list" id="teachers-list"></div>
@@ -57,6 +67,7 @@
             <a href="about.html">About</a>
         </nav>
     </footer>
+    <script src="scripts/showteachers.js"></script>
 </body>
 
 </html>

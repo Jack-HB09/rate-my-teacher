@@ -48,15 +48,11 @@ function getSubjectName(subjectId, subjects) {
 }
 
 async function renderTeachers() {
+    console.log("hello I AM rendering teachers")
     const container = document.getElementById("teachers-list");
     const searchInput = document.getElementById("teacher-search");
     const searchForm = document.querySelector(".search-form");
     const noResults = document.getElementById("no-results");
-
-    if (!(container instanceof HTMLElement) || !(searchInput instanceof HTMLInputElement)) {
-        return;
-    }
-
     try {
         const [teachers, subjects] = await Promise.all([loadTeachers(100, 0), loadSubjects()]);
 

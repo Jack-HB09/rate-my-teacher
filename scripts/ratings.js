@@ -1,11 +1,11 @@
 let ratingStarInstance = 0;
+const ratingStarsWidth = 180;
 
 class RatingStars {
     constructor(container, value = 0, onChange = null) {
         if (!(container instanceof HTMLElement)) {
             throw new TypeError("A rating container element is required.");
         }
-
         this.container = container;
         container.ratingStarsInstance = this;
         this.value = value;
@@ -13,7 +13,6 @@ class RatingStars {
         this.interactive = false;
         this.root = null;
     }
-
     normalise(value) {
         const numericValue = Number(value);
         if (!Number.isFinite(numericValue)) {
@@ -127,6 +126,8 @@ class RatingStars {
     render() {
         const root = document.createElement("div");
         root.className = "rating-stars-widget";
+        root.style.width = `${ratingStarsWidth}px`;
+        root.style.maxWidth = "100%";
 
         const background = document.createElement("div");
         background.className = "rating-stars-background";
