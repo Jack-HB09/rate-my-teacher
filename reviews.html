@@ -7,6 +7,7 @@
     <title>RateMyTeacher</title>
     <link rel="stylesheet" href="style/main.css">
     <script src="scripts/home.js" defer></script>
+    <script src="scripts/logout.js" defer></script>
     <script src="scripts/messages.js"></script>
     <script src="scripts/ratings.js" defer></script>
     <script src="scripts/reviews.js" defer></script>
@@ -26,7 +27,12 @@
                 </div>
                 <div class="username" id="account-info" hidden>
                     <span>Signed in as</span>
-                    <p id="username"></p>
+                    <div class="username-menu">
+                        <p id="username"></p>
+                        <ul class="account-functions">
+                            <li><a id="account-logout">Logout</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -35,9 +41,9 @@
 
     <nav class="page-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
-        <a href="#featured">Find a teacher</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#about">About</a>
+        <a href="teachers.html">Find a teacher</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="about.html">About</a>
     </nav>
     <main>
             <div class="reviews" id="review-container">

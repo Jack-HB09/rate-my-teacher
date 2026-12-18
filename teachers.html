@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style/main.css">
     <script src="scripts/home.js" defer></script>
+    <script src="scripts/logout.js" defer></script>
     <script src="scripts/messages.js"></script>
     <link rel="stylesheet" href="style/messages.css">
 
@@ -16,10 +17,10 @@
     <title>Teachers | RateMyTeacher</title>
 </head>
 
-<body>
+<body id="top">
     <div id="message"></div>
     <header>
-        <a class="site-name" href="index.html">RateMyTeacher</a>
+        <a class="site-name" href="#top">RateMyTeacher</a>
         <div class="utility-container">
             <div class="account-container">
                 <div id="account-links">
@@ -28,7 +29,12 @@
                 </div>
                 <div class="username" id="account-info" hidden>
                     <span>Signed in as</span>
-                    <p id="username"></p>
+                    <div class="username-menu">
+                        <p id="username"></p>
+                        <ul class="account-functions">
+                            <li><a id="account-logout">Logout</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>

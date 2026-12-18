@@ -9,16 +9,17 @@
     <script src="scripts/messages.js" defer></script>
     <script src="scripts/login.js" defer></script>
     <script src="scripts/home.js" defer></script>
+    <script src="scripts/logout.js" defer></script>
     <link rel="stylesheet" href="style/messages.css">
     <link rel="stylesheet" href="style/auth.css">
     
     <title>Document</title>
 </head>
 
-<body>
+<body id="top">
     <div id="message"></div>
     <header>
-        <a class="site-name" href="index.html">RateMyTeacher</a>
+        <a class="site-name" href="#top">RateMyTeacher</a>
         <div class="utility-container">
             <div class="account-container">
                 <div id="account-links">
@@ -27,17 +28,22 @@
                 </div>
                 <div class="username" id="account-info" hidden>
                     <span>Signed in as</span>
-                    <p id="username"></p>
+                    <div class="username-menu">
+                        <p id="username"></p>
+                        <ul class="account-functions">
+                            <li><a id="account-logout">Logout</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
     </header>
     <p class="account-status" id="account-status" role="status" aria-live="polite" hidden></p>
     <nav class="page-nav" aria-label="Main navigation">
-        <a href="#top">Home</a>
-        <a href="#featured">Find a teacher</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#about">About</a>
+        <a href="index.html">Home</a>
+        <a href="teachers.html">Find a teacher</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="about.html">About</a>
     </nav>
     <main><div id="account-menu" class="account-menu">
         <form id="login-form" class="login-form">
@@ -58,7 +64,14 @@
     </div>
 
     </main>
-    
+    <footer>
+        <span>RateMyTeacher</span>
+        <nav aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="about.html">About</a>
+        </nav>
+    </footer>
 </body>
 
 </html>
